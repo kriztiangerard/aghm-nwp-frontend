@@ -10,7 +10,11 @@ import {
   humanizeValue,
   tidyLimitations,
 } from './format-assumptions'
-import { buildPlanningNotes, type PlanningNotes } from './planning-notes'
+import {
+  buildPlanningNotes,
+  selectPlanFlags,
+  type PlanningNotes,
+} from './planning-notes'
 
 export type ReportPlanType = 'CE' | 'HP'
 
@@ -673,20 +677,38 @@ function selectLedger(
   })
 }
 
-function formatFlag(flag: unknown): string {
-  if (typeof flag === 'string') {
-    return flag
-  }
+const GREENFIELD_LINE =
+  /^(?:This is a full greenfield replacement estimate|Existing equipment was reported or is unknown)/
 
-  const item = asRecord(flag)
-
-  return formatValue(
-    item.message ?? item.description ?? item.reason ?? item.code ?? flag,
-  )
+/** Engine flags that a limitation line already states, with the same or more detail. */
+const FLAG_COVERED_BY_LIMITATION: Record<string, RegExp> = {
+  'existing-equipment-advisory': GREENFIELD_LINE,
+  'other-devices-not-sized': /^You listed other devices:/,
+  ENCLOSURE_GENERIC:
+    /^The rack or cabinet in the Bill of Materials is a generic size/,
+  BOM_PLAN_INCOMPLETE: /^Requirement not met by /,
+  GATEWAY_SECURITY_TIER_FALLBACK: /^Default or estimate used: Security Tier: /,
 }
 
-function formatSelectedPlanFlags(flags: unknown[]): string[] {
-  return flags.map(formatFlag)
+/**
+ * Notes for the PDF, in the engine's own wording. The result's flag list repeats every plan's
+ * flags, so only the general ones and the selected plan's own are kept, each once. A note is
+ * also left out when a limitation line in the same section already says it.
+ */
+function formatSelectedPlanFlags(
+  flags: unknown[],
+  vendor: string,
+  planType: 'CE' | 'HP',
+  limitations: string[],
+): string[] {
+  const notes = selectPlanFlags(flags, vendor, planType)
+    .filter(({ code }) => {
+      const covering = FLAG_COVERED_BY_LIMITATION[code]
+      return !covering || !limitations.some((line) => covering.test(line))
+    })
+    .map((flag) => flag.message)
+
+  return [...new Set(notes)]
 }
 
 export function formatReportDateTime(generatedAt: string): string {
@@ -733,8 +755,11 @@ export function buildReport(
   ]
 
 
+  const engineLimitations = selectedPlan.limitations ?? []
+  // Only needed when the engine result has no existing-equipment line of its own.
   const existingEquipmentNotice =
-    questionnaireData.existingNetwork.equipmentStatus === 'yes'
+    questionnaireData.existingNetwork.equipmentStatus === 'yes' &&
+    !engineLimitations.some((line) => GREENFIELD_LINE.test(line))
       ? [
           'This is a full greenfield replacement estimate. Existing functional cabling may reduce the final deployment cost.',
         ]
@@ -743,7 +768,7 @@ export function buildReport(
   const ledger = selectLedger(result, selectedPlan)
   const limitations = [
     ...existingEquipmentNotice,
-    ...tidyLimitations(selectedPlan.limitations ?? []).map((line) =>
+    ...tidyLimitations(engineLimitations).map((line) =>
       humanizeLimitation(line, [...selectedPlan.ledger, ...result.ledger]),
     ),
   ]
@@ -764,10 +789,12 @@ export function buildReport(
     installationMaterials: selectedPlan.installationMaterials ?? null,
     topology: selectedPlan.topology ?? null,
     assumptions: formatLedger(ledger),
-    flags: formatSelectedPlanFlags([
-      ...result.flags,
-      ...selectedPlan.flags,
-    ]),
+    flags: formatSelectedPlanFlags(
+      [...result.flags, ...selectedPlan.flags],
+      selectedPlan.vendor,
+      selectedPlan.planType,
+      limitations,
+    ),
     limitations,
     planningNotes: buildPlanningNotes({
       vendor: selectedPlan.vendor,

@@ -34,6 +34,7 @@ import {
   formatFirewallNote,
   formatMaterialDescription,
   formatMaterialName,
+  formatPriceLabel,
 } from "./format-labels";
 
 const interFontFamilies = ["Inter", "Inter Latin Ext"];
@@ -317,7 +318,7 @@ function InstallationSummary({
               {String(item.unit ?? "—")}
             </Text>
             <Text style={[styles.tableCell, { width: "20%" }]}>
-              {String(item.priceDisplay ?? item.representativeUnitPrice ?? "Price on request")}
+              {String(formatPriceLabel(item.priceDisplay ?? item.representativeUnitPrice))}
             </Text>
           </View>
         ))}

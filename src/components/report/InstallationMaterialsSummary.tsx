@@ -9,6 +9,7 @@ import {
 import {
   formatMaterialDescription,
   formatMaterialName,
+  formatPriceLabel,
 } from "@/lib/report/format-labels";
 
 interface InstallationMaterialsSummaryProps {
@@ -37,7 +38,7 @@ function formatPrice(item: Record<string, unknown>, currency: unknown): string {
     })}`;
   }
 
-  return displayValue(price ?? "Price on request");
+  return displayValue(formatPriceLabel(price));
 }
 
 // No disclaimers here: the "Planning estimate only" warning at the top of the

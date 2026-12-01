@@ -27,6 +27,18 @@ export function formatCategory(category: string): string {
   )
 }
 
+export const PRICE_ON_REQUEST = 'Price on request'
+
+// The engine sends "price on request" in lowercase for materials without a price. Shared by the
+// report page and the PDF so both show the same label as the rest of the app.
+export function formatPriceLabel(price: unknown): unknown {
+  if (price === null || price === undefined) return PRICE_ON_REQUEST
+
+  return typeof price === 'string' && price.trim().toLowerCase() === 'price on request'
+    ? PRICE_ON_REQUEST
+    : price
+}
+
 // NWP-ENGINE-019 AC7: the SFP row also says how many links and modules were estimated, and the form
 // factor. The engine sends 'form factor not determined' (or null) when it could not read one.
 export function formatMaterialDescription(item: Record<string, unknown>): string {
