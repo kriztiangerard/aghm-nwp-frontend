@@ -6,7 +6,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatMaterialName } from "@/lib/report/format-labels";
+import {
+  formatMaterialDescription,
+  formatMaterialName,
+  formatPriceLabel,
+} from "@/lib/report/format-labels";
 
 interface InstallationMaterialsSummaryProps {
   materials: Record<string, unknown> | null;
@@ -34,7 +38,7 @@ function formatPrice(item: Record<string, unknown>, currency: unknown): string {
     })}`;
   }
 
-  return displayValue(price ?? "Price on request");
+  return displayValue(formatPriceLabel(price));
 }
 
 // No disclaimers here: the "Planning estimate only" warning at the top of the
@@ -69,7 +73,7 @@ export default function InstallationMaterialsSummary({
                 {formatMaterialName(displayValue(item.item))}
               </TableCell>
               <TableCell className="whitespace-normal">
-                {displayValue(item.description)}
+                {formatMaterialDescription(item)}
               </TableCell>
               <TableCell>{displayValue(item.unit)}</TableCell>
               <TableCell className="whitespace-nowrap text-right">
