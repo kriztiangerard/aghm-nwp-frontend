@@ -1,100 +1,118 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AlertTriangle, Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
+const WARN = "text-amber-700 dark:text-amber-400";
+const WIDTH = 320;
+
+const ENTRIES = [
+  { label: "Synced", variant: "secondary", warn: false, description: "Price sourced from distributor" },
+  { label: "Manual", variant: "secondary", warn: false, description: "Price entered manually" },
+  { label: "Generic", variant: "outline", warn: false, description: "Generic component" },
+  { label: "Stale", variant: "outline", warn: true, description: "Price may be out of date" },
+  {
+    label: "Sunsetting",
+    variant: "outline",
+    warn: true,
+    description: "Device approaching end-of-life. Check availability before buying.",
+  },
+] as const;
+
+/** The badge legend shown beside the BOM on both the comparison page and the Final Report. */
 export default function BomStatusLegend() {
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState({ left: 0, top: 0 });
+  const legendId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
+
+  // Fixed positioning in a portal, so that a card or table cannot clip the legend.
+  const show = () => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (rect) {
+      setPosition({
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - WIDTH - 8)),
+        top: rect.bottom + 6,
+      });
+    }
+    setOpen(true);
+  };
 
   useEffect(() => {
     if (!open) return;
 
+    const close = () => setOpen(false);
+
     function handlePointerDown(event: PointerEvent) {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
+      const target = event.target as Node;
+      if (!containerRef.current?.contains(target) && !popupRef.current?.contains(target)) {
+        close();
       }
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") close();
     }
 
     document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", close, true);
 
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", close, true);
     };
   }, [open]);
-
-  const entries = [
-    { label: "Synced", description: "Price sourced from distributor" },
-    { label: "Manual", description: "Price entered manually" },
-    { label: "Generic", description: "Generic component" },
-    { label: "Stale", description: "Price may be out of date" },
-    { label: "Sunsetting", description: "Device approaching end-of-life. Confirm availability before purchase." },
-  ];
 
   return (
     <div
       className="relative inline-flex"
       ref={containerRef}
-      onMouseEnter={() => setOpen(true)}
+      onMouseEnter={show}
       onMouseLeave={() => setOpen(false)}
     >
       <button
         type="button"
         aria-label="BOM status legend"
         aria-expanded={open}
-        aria-controls="bom-status-legend"
-        onClick={() => setOpen((previous) => !previous)}
-        className="inline-flex size-6 items-center justify-center rounded-full bg-transparent text-muted-foreground shadow-none transition-all hover:bg-muted hover:shadow-sm focus-visible:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        aria-controls={open ? legendId : undefined}
+        onClick={() => (open ? setOpen(false) : show())}
+        className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Info className="size-4" aria-hidden="true" />
       </button>
 
-      {open && (
-        <div
-          id="bom-status-legend"
-          className="absolute left-0 top-full z-50 mt-2 w-[min(90vw,370px)] rounded-xl border bg-popover p-4 text-popover-foreground shadow-lg"
-        >
-          <h3 className="mb-4 text-base font-semibold">Legend</h3>
+      {open &&
+        createPortal(
+          <div
+            id={legendId}
+            ref={popupRef}
+            className="fixed z-50 rounded-md border bg-popover p-3 text-popover-foreground shadow-md"
+            style={{ ...position, width: `min(${WIDTH}px, calc(100vw - 16px))` }}
+          >
+            <p className="mb-2 text-xs font-semibold">Legend</p>
 
-          <div className="grid grid-cols-[max-content_minmax(0,1fr)] items-start gap-x-2 gap-y-2">
-            {entries.map((entry) => (
-              <Fragment key={entry.label}>
-                <Badge
-                  variant={
-                    entry.label === "Synced" || entry.label === "Manual"
-                      ? "secondary"
-                      : "outline"
-                  }
-                  className={
-                    entry.label === "Stale" || entry.label === "Sunsetting"
-                      ? "text-[10px] text-amber-700 dark:text-amber-400"
-                      : "text-[10px]"
-                  }
-                >
-                  {entry.label === "Sunsetting" && (
-                    <AlertTriangle aria-hidden="true" />
-                  )}
-                  {entry.label}
-                </Badge>
-
-                <span className="text-[10px] leading-relaxed text-muted-foreground">
-                  {entry.label === "Sunsetting"
-                    ? "Device approaching end-of-life. Check availability before buying."
-                    : entry.description}
-                </span>
-              </Fragment>
-            ))}
-          </div>
-        </div>
-      )}
+            <div className="grid grid-cols-[max-content_minmax(0,1fr)] items-start gap-2">
+              {ENTRIES.map((entry) => (
+                <Fragment key={entry.label}>
+                  <Badge
+                    variant={entry.variant}
+                    className={entry.warn ? `text-[10px] ${WARN}` : "text-[10px]"}
+                  >
+                    {entry.label === "Sunsetting" && <AlertTriangle aria-hidden="true" />}
+                    {entry.label}
+                  </Badge>
+                  <span className="text-[11px] leading-relaxed text-muted-foreground">
+                    {entry.description}
+                  </span>
+                </Fragment>
+              ))}
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

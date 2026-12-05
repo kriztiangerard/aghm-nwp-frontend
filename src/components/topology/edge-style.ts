@@ -92,7 +92,11 @@ function humanize(value: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Visible edge label, built from the payload link type, medium and count (AC6). */
+/**
+ * Visible edge label, built from the payload link type, medium and count (AC6).
+ * Fiber uplinks are not named on the link: the line style and the legend already
+ * identify them. A count is still shown when the payload has one.
+ */
 export function describeEdge(data?: FlowEdgeData): string | null {
   if (!data?.linkType) return null;
 
@@ -101,7 +105,9 @@ export function describeEdge(data?: FlowEdgeData): string | null {
   if (data.integrated) {
     base = 'Built-in';
   } else if (data.linkType === 'uplink' && data.medium === 'fiber') {
-    base = 'Fiber backbone';
+    return typeof data.count === 'number' && data.count > 0
+      ? `×${data.count}`
+      : null;
   } else if (data.linkType === 'access' && data.medium === 'wireless') {
     base = 'Wi-Fi';
   } else {

@@ -119,27 +119,7 @@ export default function BomTable({ bom }: BomTableProps) {
                         <span>Sunsetting</span>
                       </Badge>
                     )}
-                    {line.priceSource === "synchronized" && (
-                      <Badge variant="secondary" className="text-[10px]">
-                        Synced
-                      </Badge>
-                    )}
-                    {line.priceSource === "manual" && (
-                      <Badge variant="secondary" className="text-[10px]">
-                        Manual
-                      </Badge>
-                    )}
-                    {line.isStale && (
-                      <Badge variant="outline" className={`text-[10px] ${WARN}`}>
-                        Stale
-                      </Badge>
-                    )}
                   </div>
-                  {line.isStale && line.priceUpdatedAt && (
-                    <div className="text-[10px] text-muted-foreground">
-                      Last verified: {formatVerifiedDate(line.priceUpdatedAt)}
-                    </div>
-                  )}
                 </div>
               </TableCell>
               <TableCell className="break-all whitespace-normal">{line.sku}</TableCell>
@@ -147,8 +127,33 @@ export default function BomTable({ bom }: BomTableProps) {
                 {line.isGeneric ? "Not specified" : line.vendor}
               </TableCell>
               <TableCell className="whitespace-nowrap text-center">{line.qty}</TableCell>
-              <TableCell className="whitespace-nowrap text-right">
-                {formatMoney(line.unitPrice, bom.currency)}
+              <TableCell className="text-right">
+                <div className="whitespace-nowrap">
+                  {formatMoney(line.unitPrice, bom.currency)}
+                </div>
+                {/* Price statuses sit below the price, as on the comparison page. */}
+                <div className="mt-1 flex flex-wrap justify-end gap-1">
+                  {line.priceSource === "synchronized" && (
+                    <Badge variant="secondary" className="text-[10px]">
+                      Synced
+                    </Badge>
+                  )}
+                  {line.priceSource === "manual" && (
+                    <Badge variant="secondary" className="text-[10px]">
+                      Manual
+                    </Badge>
+                  )}
+                  {line.isStale && (
+                    <Badge variant="outline" className={`text-[10px] ${WARN}`}>
+                      Stale
+                    </Badge>
+                  )}
+                </div>
+                {line.isStale && line.priceUpdatedAt && (
+                  <div className="mt-1 whitespace-normal text-[10px] text-muted-foreground">
+                    Last verified: {formatVerifiedDate(line.priceUpdatedAt)}
+                  </div>
+                )}
               </TableCell>
               <TableCell className="whitespace-nowrap text-right">
                 {line.unitPrice === null || !Number.isFinite(line.unitPrice)

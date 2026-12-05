@@ -1,5 +1,4 @@
-import React, { useId, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import React, { useId, useState } from "react";
 import {
   Table,
   TableBody,
@@ -9,7 +8,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { AlertTriangle, ChevronDown, Cpu, Info } from "lucide-react";
+import { AlertTriangle, ChevronDown, Cpu } from "lucide-react";
+import BomStatusLegend from "@/components/report/BomStatusLegend";
 import { formatDate, formatPrice } from "./format";
 import { formatFirewallNote } from "@/lib/report/format-labels";
 import type { BomLineItem } from "./types";
@@ -31,7 +31,6 @@ export const ComponentTable: React.FC<ComponentTableProps> = ({
   currency,
 }) => {
   const tableId = useId();
-  const legendId = useId();
 
   const totalUnits = bom.reduce(
     (total, item) => total + item.quantity,
@@ -40,40 +39,9 @@ export const ComponentTable: React.FC<ComponentTableProps> = ({
   const firewallNote = formatFirewallNote(bom);
 
   const [mobileExpanded, setMobileExpanded] = useState(false);
-  const [showLegend, setShowLegend] = useState(false);
   const [openStaleTooltip, setOpenStaleTooltip] = useState<
     string | null
   >(null);
-
-  const legendButtonRef = useRef<HTMLButtonElement>(null);
-  const [legendPosition, setLegendPosition] = useState({
-    left: 0,
-    top: 0,
-  });
-
-  const positionLegend = () => {
-    const button = legendButtonRef.current;
-    if (!button) return;
-
-    const rect = button.getBoundingClientRect();
-    const width = 288;
-
-    setLegendPosition({
-      left: Math.max(
-        8,
-        Math.min(
-          window.innerWidth - width - 8,
-          rect.right - width,
-        ),
-      ),
-      top: rect.bottom + 6,
-    });
-  };
-
-  const openLegend = () => {
-    positionLegend();
-    setShowLegend(true);
-  };
 
   return (
     <div className="space-y-2">
@@ -99,128 +67,7 @@ export const ComponentTable: React.FC<ComponentTableProps> = ({
             />
           </button>
 
-          <div className="relative">
-            <button
-              ref={legendButtonRef}
-              type="button"
-              className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="Show badge legend"
-              aria-expanded={showLegend}
-              aria-controls={showLegend ? legendId : undefined}
-              onClick={() => {
-                positionLegend();
-                setShowLegend((value) => !value);
-              }}
-              onPointerEnter={(event) => {
-                if (event.pointerType === "mouse") openLegend();
-              }}
-              onPointerLeave={(event) => {
-                if (event.pointerType === "mouse") {
-                  setShowLegend(false);
-                }
-              }}
-              onFocus={openLegend}
-              onBlur={() => setShowLegend(false)}
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  setShowLegend(false);
-                }
-              }}
-            >
-              <Info className="size-4" aria-hidden="true" />
-            </button>
-
-            {showLegend &&
-              createPortal(
-                <div
-                  id={legendId}
-                  role="tooltip"
-                  className="fixed z-50 w-72 rounded-md border bg-popover p-3 text-popover-foreground shadow-md"
-                  style={{
-                    left: legendPosition.left,
-                    top: legendPosition.top,
-                  }}
-                >
-                  <p className="mb-2 text-xs font-semibold">
-                    Legend
-                  </p>
-
-                  <dl className="space-y-2 text-[11px]">
-                    <div className="flex items-center gap-2">
-                      <dt>
-                        <Badge
-                          variant="secondary"
-                          className="text-[10px]"
-                        >
-                          Synced
-                        </Badge>
-                      </dt>
-                      <dd className="text-muted-foreground">
-                        Price sourced from distributor
-                      </dd>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <dt>
-                        <Badge
-                          variant="secondary"
-                          className="text-[10px]"
-                        >
-                          Manual
-                        </Badge>
-                      </dt>
-                      <dd className="text-muted-foreground">
-                        Price entered manually
-                      </dd>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <dt>
-                        <Badge
-                          variant="outline"
-                          className="text-[10px]"
-                        >
-                          Generic
-                        </Badge>
-                      </dt>
-                      <dd className="text-muted-foreground">
-                        Generic component
-                      </dd>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <dt>
-                        <Badge
-                          variant="outline"
-                          className={`text-[10px] ${WARN}`}
-                        >
-                          Stale
-                        </Badge>
-                      </dt>
-                      <dd className="text-muted-foreground">
-                        Price may be out of date
-                      </dd>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <dt>
-                        <Badge
-                          variant="outline"
-                          className={`text-[10px] ${WARN}`}
-                        >
-                          <AlertTriangle aria-hidden="true" />
-                          <span>Sunsetting</span>
-                        </Badge>
-                      </dt>
-                      <dd className="text-muted-foreground">
-                        Device approaching end-of-life
-                      </dd>
-                    </div>
-                  </dl>
-                </div>,
-                document.body,
-              )}
-          </div>
+          <BomStatusLegend />
         </div>
 
         <span className="text-xs text-muted-foreground">

@@ -17,6 +17,8 @@ export interface PlanningNote {
 export interface AssumptionGroup {
   title: string
   notes: PlanningNote[]
+  /** Up to three short lines shown while the group is collapsed. */
+  summary: string[]
   /** The exact assumptions behind the whole group. */
   details: string[]
 }
@@ -114,7 +116,7 @@ const captured = (
   },
 })
 
-const FLAG_COPY: Record<string, FlagCopy> = {
+export const FLAG_COPY: Record<string, FlagCopy> = {
   SKU_SUNSETTING: captured(
     'action',
     /^(.+?) is sunsetting/,
@@ -564,6 +566,73 @@ function vendorNotes(entries: LedgerEntry[], planType: 'CE' | 'HP'): PlanningNot
   return notes
 }
 
+const SUMMARY_LINES = 3
+
+/**
+ * Short form of a note for the collapsed card. The full sentence and the engine's wording stay
+ * available when the card is opened. A note with no short form is shown as written (clamped).
+ */
+function shortText({ key, text }: PlanningNote): string | null {
+  const wifi = text.match(/(?:designed for|^)\s*Wi-Fi (\w+)(?: was requested)?\.$/)
+  if (key === 'wireless.standard' && wifi) {
+    return text.includes('requested') ? `Wi-Fi ${wifi[1]} was requested.` : `Designed for Wi-Fi ${wifi[1]}.`
+  }
+  if (key === 'wifi-fallback') return 'A different Wi-Fi standard is used.'
+  if (key === 'wireless.coveragePerFloor') {
+    const counts = [...text.matchAll(/(\d+) on Floor/g)].map((match) => Number(match[1]))
+    if (counts.length === 0) return text
+    const same = counts.every((count) => count === counts[0])
+    return same
+      ? `Minimum of ${counts[0]} APs per floor.`
+      : `Minimum APs per floor: ${counts.join(', ')}.`
+  }
+  if (key === 'wireless.largeRoomOccupants') return 'Large-room occupants counted separately.'
+  if (key === 'attachment') return 'Device-to-switch links are illustrative.'
+  if (key.startsWith('housing')) {
+    const kind = text.includes('wall cabinet') ? 'Wall cabinet' : 'Rack'
+    const floor = text.match(/^(Floors? [^:]+): /)?.[1]
+    return floor ? `${floor}: ${kind.toLowerCase()} assumed.` : `${kind} housing is assumed.`
+  }
+  if (key === 'ups-load') return text.split('. ')[0] + (text.includes('. ') ? '.' : '')
+  if (key === 'ups-size') return 'UPS sizing is a planning estimate.'
+  if (key === 'vendor-rule') return 'Complete plans are prioritized.'
+  if (key === 'vendor-pick') {
+    const vendor = text.match(/vendor: (.+?)\. You can/)?.[1]
+    return vendor ? `Suggested vendor: ${vendor}.` : 'No complete plan to suggest.'
+  }
+  if (key === 'vendor-management') {
+    return text.startsWith('No vendor')
+      ? 'Management preference was not applied.'
+      : 'Management preferences are considered.'
+  }
+  return text
+}
+
+/** Order of the collapsed lines. Keys not listed keep their order, after these. */
+const SUMMARY_ORDER = [
+  'wireless.standard',
+  'wifi-fallback',
+  'wireless.coveragePerFloor',
+  'wireless.growth',
+  'housing',
+  'ups-load',
+  'ups-size',
+]
+
+function summarize(notes: PlanningNote[]): string[] {
+  const rank = (note: PlanningNote) => {
+    const index = SUMMARY_ORDER.findIndex(
+      (key) => note.key === key || (key === 'housing' && note.key.startsWith('housing')),
+    )
+    return index === -1 ? SUMMARY_ORDER.length : index
+  }
+
+  return [...notes]
+    .sort((a, b) => rank(a) - rank(b))
+    .flatMap((note) => shortText(note) ?? [])
+    .slice(0, SUMMARY_LINES)
+}
+
 function buildAssumptionGroups(
   entries: LedgerEntry[],
   planType: 'CE' | 'HP',
@@ -590,6 +659,7 @@ function buildAssumptionGroups(
       {
         title: GROUP_TITLES[id],
         notes,
+        summary: [],
         details: [...new Set(members.map(exactWording))],
       },
     ]
@@ -806,6 +876,9 @@ export function buildPlanningNotes({
       }
     }
   }
+
+  // Summarised last, so that notes moved to "Check before you buy" are not repeated.
+  for (const group of assumptions) group.summary = summarize(group.notes)
 
   return { actions, assumptions, goodToKnow, notCovered, regulations }
 }

@@ -8,12 +8,20 @@ import { PlanResultProvider } from './components/comparison/plan-result-context'
 import { SelectedPlanProvider } from './components/comparison/selected-plan-context'
 import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { useLeaveWarning } from './components/layout/use-leave-warning'
 
 const ComparisonDev = lazy(() => import("@/components/comparison/ComparisonDev"));
+
+/** Rendered inside the providers so that the warning can see the generated result. */
+function LeaveWarning() {
+  useLeaveWarning()
+  return null
+}
 
 function App() {
   return (
     <PlanResultProvider>
+      <LeaveWarning />
       <SelectedPlanProvider>
         <Suspense fallback={<div>Loading...</div>}>
           <Routes>

@@ -234,7 +234,7 @@ function BudgetBusinessContext() {
 
                 return (
                   <Field data-invalid={showError}>
-                    <FieldLabel htmlFor={field.name} required>Do you plan to open additional physical locations in the next 1–2 years?</FieldLabel>
+                    <FieldLabel htmlFor={field.name} required>How many additional physical locations do you plan to open in the next 1–2 years?</FieldLabel>
                     <Select value={field.value ?? ''} onValueChange={field.onChange}>
                       <SelectTrigger id={field.name} aria-invalid={showError}>
                         {field.value ? (

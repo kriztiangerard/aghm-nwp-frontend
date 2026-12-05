@@ -1,5 +1,6 @@
+import { useId, useState } from "react";
 import { ChevronDown, TriangleAlert } from "lucide-react";
-import type { PlanningNote, PlanningNotes as Notes } from "@/lib/report/planning-notes";
+import type { AssumptionGroup, PlanningNote, PlanningNotes as Notes } from "@/lib/report/planning-notes";
 import { cn } from "@/lib/utils";
 
 /** The engine's own wording, closed until the reader asks for it. */
@@ -42,22 +43,57 @@ function NoteList({ notes }: { notes: PlanningNote[] }) {
   );
 }
 
-function Card({
-  title,
-  notes,
-  details,
-  className,
-}: {
-  title: string;
-  notes: PlanningNote[];
-  details: string[];
-  className?: string;
-}) {
+/** Collapsed by default. Every collapsed card has the same height, with the toggle at the bottom. */
+function AssumptionCard({ group }: { group: AssumptionGroup }) {
+  const [open, setOpen] = useState(false);
+  const contentId = useId();
+
   return (
-    <div className={cn("rounded-lg border bg-card p-4", className)}>
-      <h4 className="mb-2 text-sm font-semibold">{title}</h4>
-      <NoteList notes={notes} />
-      <ExactWording lines={details} label="Exact wording" />
+    <div className="flex flex-col rounded-lg border bg-card p-4">
+      <h4 className="mb-3 text-sm font-semibold">{group.title}</h4>
+
+      <div id={contentId} className="flex-1">
+        {open ? (
+          <>
+            <NoteList notes={group.notes} />
+            {group.details.length > 0 && (
+              <div className="mt-3 text-xs text-muted-foreground">
+                <p className="font-medium">Exact wording</p>
+                <ul className="mt-1 list-disc space-y-1 pl-5">
+                  {group.details.map((line) => (
+                    <li key={line} className="break-words">
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </>
+        ) : (
+          // Room for three lines of up to two rows each, so the cards line up.
+          <ul className="min-h-32 list-disc space-y-2 pl-5 text-sm leading-5">
+            {group.summary.map((line) => (
+              <li key={line}>
+                <span className="line-clamp-2 break-words">{line}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={contentId}
+        onClick={() => setOpen((value) => !value)}
+        className="mt-3 flex min-h-9 w-full items-center justify-between gap-2 border-t pt-3 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        {open ? "Hide details" : "View full details"}
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("size-4 transition-transform", open && "rotate-180")}
+        />
+      </button>
     </div>
   );
 }
@@ -96,12 +132,7 @@ export default function PlanningNotes({ notes }: { notes: Notes }) {
           <h3 className="font-medium">What we assumed</h3>
           <div className="grid items-start gap-3 md:grid-cols-2">
             {groups.map((group) => (
-              <Card
-                key={group.title}
-                title={group.title}
-                notes={group.notes}
-                details={group.details}
-              />
+              <AssumptionCard key={group.title} group={group} />
             ))}
           </div>
         </div>

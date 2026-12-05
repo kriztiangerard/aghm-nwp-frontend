@@ -41,6 +41,10 @@ import { useSelectedPlan } from '../comparison/selected-plan-context'
 import { adaptEngineResponse } from '../comparison/adapt-engine-response'
 import type { PlanResult } from '../comparison/plan-result-context'
 import { ENGINE_STEPS, ENGINE_STEP_DURATION_MS } from './engine-steps' //for the multi-step loader
+import {
+  readQuestionnaireDraft,
+  saveQuestionnaireDraft,
+} from '@/lib/questionnaireDraftStorage'
 
 const sectionSteps = [
   ProjectBasics,
@@ -77,13 +81,15 @@ function Questionnaire() {
   const { questionnaireDraft, setQuestionnaireDraft, setResult } = usePlanResult()
   const { clear: clearSelected } = useSelectedPlan()
 
-  // Coming back from the comparison page: reopen on the summary with the saved answers.
-  // Both the router flag and the saved draft are required, so a refresh (draft lost)
-  // starts fresh at step 1 instead of showing an empty summary.
+  // Coming back from the comparison page: reopen on the summary with the answers in memory.
+  // Otherwise (a refresh, for example) restore what this tab saved in sessionStorage.
   const returnToSummary =
     location.state?.returnToSummary === true && questionnaireDraft !== null
+  const [savedDraft] = useState(readQuestionnaireDraft)
   const [currentStep, setCurrentStep] = useState(
-    returnToSummary ? steps.length - 1 : 0,
+    returnToSummary
+      ? steps.length - 1
+      : Math.min(savedDraft?.step ?? 0, steps.length - 1),
   )
 
   const sectionHeadingRef = useRef<HTMLHeadingElement>(null)
@@ -96,7 +102,10 @@ function Questionnaire() {
     shouldUnregister: false,
 
     defaultValues: returnToSummary && questionnaireDraft ? questionnaireDraft : {
+      businessContext: {},
+      ...(savedDraft?.values as Partial<FormInput> | undefined),
       preferences: {
+        ...(savedDraft?.values.preferences as object | undefined),
         applications: {
           videoConferencing: false,
           voipCalls: false,
@@ -108,12 +117,26 @@ function Questionnaire() {
           basicBrowsingEmail: false,
           otherEnabled: false,
           other: '',
+          ...(savedDraft?.values.preferences as { applications?: object } | undefined)
+            ?.applications,
         },
-      },
-
-      businessContext: {},
+      } as FormInput['preferences'],
     },
   })
+
+  // Save the answers and step for this tab as they change. Results are never saved.
+  const { watch, getValues } = form
+  useEffect(() => {
+    // Nothing to save until the user has answered something or moved on.
+    if (currentStep > 0 || readQuestionnaireDraft()) {
+      saveQuestionnaireDraft(currentStep, getValues())
+    }
+
+    const subscription = watch((_, { name }) => {
+      if (name) saveQuestionnaireDraft(currentStep, getValues())
+    })
+    return () => subscription.unsubscribe()
+  }, [currentStep, watch, getValues])
 
   const { isSubmitting } = form.formState
   const CurrentSection = steps[currentStep]

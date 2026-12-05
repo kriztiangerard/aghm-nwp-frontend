@@ -29,6 +29,7 @@ Font.register({
   ],
 });
 import type { ReportViewModel, ReportBomLine } from "./report-view-model";
+import type { PdfNote, PdfNotes } from "./pdf-notes";
 import {
   formatCategory,
   formatFirewallNote,
@@ -164,10 +165,37 @@ const styles = StyleSheet.create({
     fontSize: 9,
     fontWeight: "bold",
   },
+  // Sized for A4 landscape (842 x 595 pt) inside the page padding and below the heading.
   topologyImage: {
-    width: "100%",
+    width: 778,
+    height: 480,
     objectFit: "contain",
     marginTop: 8,
+  },
+  notesGroup: {
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#E5E7EB",
+    paddingBottom: 8,
+    marginBottom: 10,
+  },
+  notesHeading: {
+    fontSize: 10,
+    fontWeight: 700,
+    color: "#111827",
+    marginBottom: 6,
+  },
+  noteLine: {
+    fontSize: 8.5,
+    lineHeight: 1.4,
+    marginBottom: 3,
+  },
+  noteLabel: {
+    fontWeight: 700,
+  },
+  advisory: {
+    backgroundColor: "#F3F4F6",
+    padding: 7,
+    marginTop: 4,
   },
 });
 
@@ -331,6 +359,66 @@ function InstallationSummary({
   );
 }
 
+function NoteGroup({ title, notes }: { title: string; notes: PdfNote[] }) {
+  if (notes.length === 0) return null;
+
+  return (
+    <View style={styles.notesGroup}>
+      <Text style={styles.notesHeading} minPresenceAhead={30}>
+        {title}
+      </Text>
+      {notes.map((note) => (
+        <Text key={`${note.label}-${note.text}`} style={styles.noteLine}>
+          • <Text style={styles.noteLabel}>{note.label}:</Text> {note.text}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+function NotesAndLimitations({ notes }: { notes: PdfNotes }) {
+  const { equipment, system, regulations, assumptions, powerAdvisory } = notes;
+
+  if (equipment.length + system.length + regulations.length + assumptions.length === 0) {
+    return <Text>No additional notes or limitations provided.</Text>;
+  }
+
+  return (
+    <View>
+      <NoteGroup title="Equipment and Availability" notes={equipment} />
+      <NoteGroup title="System Limitations" notes={system} />
+      <NoteGroup title="Laws and Standards to Check" notes={regulations} />
+
+      {assumptions.length > 0 && (
+        <View>
+          <Text style={styles.notesHeading} minPresenceAhead={40}>
+            Planning Assumptions
+          </Text>
+          <View style={styles.requirementsGrid}>
+            {assumptions.map((assumption, index) => (
+              <View
+                key={`${assumption.label}-${index}`}
+                style={{ width: "50%", paddingRight: 8, marginBottom: 7 }}
+                wrap={false}
+              >
+                <Text style={styles.requirementLabel}>{assumption.label}</Text>
+                <Text style={styles.requirementValue}>{assumption.value}</Text>
+              </View>
+            ))}
+          </View>
+          {powerAdvisory && (
+            <View style={styles.advisory} wrap={false}>
+              <Text style={styles.noteLine}>
+                <Text style={styles.noteLabel}>Power advisory:</Text> {powerAdvisory}
+              </Text>
+            </View>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
 export function ReportPdfDocument({
   report,
   topologySnapshot,
@@ -462,6 +550,10 @@ export function ReportPdfDocument({
           )}
         </Section>
 
+      </Page>
+
+      {/* A page of its own, in landscape, so that wide networks stay readable. */}
+      <Page size="A4" orientation="landscape" style={styles.page}>
         <Section title="Network Topology">
           {topologySnapshot ? (
             <Image src={topologySnapshot} style={styles.topologyImage} />
@@ -570,58 +662,8 @@ export function ReportPdfDocument({
           <InstallationSummary materials={report.installationMaterials} />
         </Section>
 
-        <Section title="Assumptions">
-          {report.assumptions.length === 0 ? (
-            <Text>No assumptions provided.</Text>
-          ) : (
-            <View>
-              <View style={styles.tableHeader} minPresenceAhead={45}>
-                <Text style={[styles.tableCell, { width: "28%" }]}>Field</Text>
-                <Text style={[styles.tableCell, { width: "25%" }]}>Value</Text>
-                <Text style={[styles.tableCell, { width: "47%" }]}>Reason</Text>
-              </View>
-              {report.assumptions.map((assumption, index) => (
-                <View key={index} style={styles.tableRow} wrap={false}>
-                  <Text style={[styles.tableCell, { width: "28%" }]}>
-                    {assumption.field}
-                  </Text>
-                  <Text style={[styles.tableCell, { width: "25%" }]}>
-                    {assumption.value}
-                  </Text>
-                  <Text style={[styles.tableCell, { width: "47%" }]}>
-                    {assumption.reason}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          )}
-        </Section>
-
         <Section title="Notes and Limitations">
-          {report.flags.length === 0 && report.limitations.length === 0 ? (
-            <Text>No additional notes or limitations provided.</Text>
-          ) : (
-            <View>
-              <View style={styles.tableHeader} minPresenceAhead={45}>
-                <Text style={[styles.tableCell, { width: "22%" }]}>Type</Text>
-                <Text style={[styles.tableCell, { width: "78%" }]}>Description</Text>
-              </View>
-              {report.flags.map((flag, index) => (
-                <View key={`flag-${index}`} style={styles.tableRow} wrap={false}>
-                  <Text style={[styles.tableCell, { width: "22%" }]}>Note</Text>
-                  <Text style={[styles.tableCell, { width: "78%" }]}>{flag}</Text>
-                </View>
-              ))}
-              {report.limitations.map((limitation, index) => (
-                <View key={`limitation-${index}`} style={styles.tableRow} wrap={false}>
-                  <Text style={[styles.tableCell, { width: "22%" }]}>Limitation</Text>
-                  <Text style={[styles.tableCell, { width: "78%" }]}>
-                    {limitation}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          )}
+          <NotesAndLimitations notes={report.pdfNotes} />
         </Section>
       </Page>
     </Document>

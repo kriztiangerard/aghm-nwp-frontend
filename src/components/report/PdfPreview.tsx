@@ -40,7 +40,9 @@ export default function PdfPreview() {
 
         try {
           const snapshot = await createTopologySnapshot(plan, {
-            maxWidth: 1200,
+            // Large networks are wide. A narrow capture shrinks them until the
+            // text blurs; this gives up to 8000 pixels across.
+            maxWidth: 4000,
             padding: 40,
             pixelRatio: 2,
           });

@@ -15,6 +15,7 @@ import {
   selectPlanFlags,
   type PlanningNotes,
 } from './planning-notes'
+import { buildPdfNotes, type PdfNotes } from './pdf-notes'
 
 export type ReportPlanType = 'CE' | 'HP'
 
@@ -77,8 +78,10 @@ export interface ReportViewModel {
   assumptions: ReportAssumption[]
   flags: string[]
   limitations: string[]
-  /** Plain-language notes for the report page. The PDF uses the three precise lists above. */
+  /** Plain-language notes for the report page. */
   planningNotes: PlanningNotes
+  /** Notes and Limitations as the PDF lays them out. */
+  pdfNotes: PdfNotes
   generatedAt: string        // display string, from the shared formatter
   generatedAtIso: string     // raw EngineResult.generatedAt, for the Alert and exports
   disclaimers: DisclaimerBlock
@@ -797,6 +800,13 @@ export function buildReport(
     ),
     limitations,
     planningNotes: buildPlanningNotes({
+      vendor: selectedPlan.vendor,
+      planType: selectedPlan.planType,
+      ledger,
+      flags: [...result.flags, ...selectedPlan.flags],
+      limitations,
+    }),
+    pdfNotes: buildPdfNotes({
       vendor: selectedPlan.vendor,
       planType: selectedPlan.planType,
       ledger,
