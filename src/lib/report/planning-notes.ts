@@ -133,7 +133,12 @@ export const FLAG_COPY: Record<string, FlagCopy> = {
   ),
   WIFI_6E_FALLBACK: fixed(
     'info',
-    'This vendor has no suitable Wi-Fi 6E access point, so this plan uses a different Wi-Fi standard.',
+    'This vendor cannot meet Wi-Fi 6E with its current equipment, so this plan uses an earlier Wi-Fi standard.',
+    'wifi-fallback',
+  ),
+  WIFI_STANDARD_FALLBACK: fixed(
+    'info',
+    'This vendor cannot meet the requested Wi-Fi standard with its current equipment, so this plan uses an earlier one.',
     'wifi-fallback',
   ),
   GATEWAY_LAN_PORTS_UNCONFIRMED: captured(
@@ -368,7 +373,7 @@ function assumptionText(entry: LedgerEntry, has: (field: string) => boolean): { 
       )
     case 'wireless.planStandard':
       return note(
-        `This plan uses Wi-Fi ${String(valueUsed)} because the vendor has no suitable Wi-Fi 6E access point. The Wi-Fi 6E counts do not apply.`,
+        `This plan uses Wi-Fi ${String(valueUsed)} because the vendor cannot meet the requested standard with its current equipment. The access point counts reflect Wi-Fi ${String(valueUsed)}.`,
         'wifi-fallback',
       )
     case 'wireless.coveragePerFloor': {

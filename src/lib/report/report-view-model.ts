@@ -571,7 +571,7 @@ function formatEngineeringRequirements(
     [
       'Wi-Fi standard used',
       fellBack
-        ? `Wi-Fi ${planWireless.standard} (Wi-Fi ${planWireless.requestedStandard} is not available from this vendor)`
+        ? `Wi-Fi ${planWireless.standard} (Wi-Fi ${planWireless.requestedStandard} cannot be met with this vendor's current equipment)`
         : null,
     ],
     ['Recommended access points', selectedWireless?.total],
