@@ -116,9 +116,11 @@ const CATEGORY_MAP: Record<EngineBomCategory, BomCategory> = {
 const VENDOR_ALIASES: Record<string, VendorName> = {
   "Aruba Instant On": "HPE Aruba Instant On",
   Aruba: "HPE Aruba Instant On",
+  // The catalog names this vendor "Ruijie".
+  Ruijie: "Ruijie Reyee",
 };
 
-const toVendorName = (raw: string): VendorName | null => {
+export const toVendorName = (raw: string): VendorName | null => {
   if ((VENDOR_NAMES as readonly string[]).includes(raw)) return raw as VendorName;
   return VENDOR_ALIASES[raw] ?? null;
 };

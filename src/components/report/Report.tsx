@@ -19,12 +19,8 @@ import { buildBomCsv, downloadCsv } from "@/lib/buildBomCsv";
 import { getDisclaimerBlock } from "@/lib/disclaimers";
 import type { Plan } from "@/types/api-types";
 import { DisclaimerAlert } from "./disclaimeralert";
+import { toVendorName } from "@/components/comparison/adapter";
 import { formatCategory } from "@/lib/report/format-labels";
-
-function toBackendVendor(vendor: string): string {
-  if (vendor === "HPE Aruba Instant On") return "Aruba Instant On";
-  return vendor;
-}
 
 function formatMoney(value: number | null, currency: string): string {
   if (value === null || !Number.isFinite(value)) return "Price on request";
@@ -124,12 +120,11 @@ export default function Report() {
     return <Navigate to={returnTo} replace />;
   }
 
-  const backendVendor = toBackendVendor(choice.vendor);
   const backendPlanType = choice.tier === "Cost-Efficient" ? "CE" : "HP";
 
   const backendPlan = result.engineResult.plans.find(
     (candidate: Plan) =>
-      candidate.vendor === backendVendor &&
+      toVendorName(candidate.vendor) === choice.vendor &&
       candidate.planType === backendPlanType,
   );
 
