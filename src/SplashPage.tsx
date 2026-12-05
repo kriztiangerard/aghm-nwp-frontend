@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { SonarGrid } from '@/components/ui/sonar-grid'
 import { AnimatedTitle } from '@/components/splash/animated-title'
 import { AppPreview } from '@/components/splash/app-preview'
+import { HelpDialog } from '@/components/splash/help-dialog'
 
 // Lets the click glow be seen before the page changes.
 const GLOW_BEFORE_NAVIGATE_MS = 450
@@ -65,7 +66,7 @@ function SplashPage() {
             </div>
           )}
 
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button
               type="button"
               size="lg"
@@ -75,6 +76,7 @@ function SplashPage() {
             >
               Start Network Generation
             </Button>
+            <HelpDialog />
           </div>
         </section>
       </main>
