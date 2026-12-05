@@ -297,19 +297,6 @@ function Questionnaire() {
     const payload = mapFormToNetworkConfiguration(data)
     const requestUrl = `${apiUrl.replace(/\/$/, '')}/generate`
 
-    console.log('[Questionnaire] Using API URL:', requestUrl)
-
-    console.log('[Questionnaire] Network payload:', payload)
-    console.log('[Questionnaire] API URL:', requestUrl)
-    console.log('[Questionnaire] API request:', {
-      method: 'POST',
-      url: requestUrl,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      payload,
-    })
-
     try {
       const response = await fetch(requestUrl, {
         method: 'POST',
@@ -328,22 +315,11 @@ function Questionnaire() {
         // Response body is not JSON; keep the plain text for debugging.
       }
 
-      console.log('[Questionnaire] API response:', {
-        status: response.status,
-        statusText: response.statusText,
-        url: requestUrl,
-        body: responseBody,
-      })
-
       if (!response.ok) {
-        console.error('[Questionnaire] API request failed')
-        console.error('[Questionnaire] Error:', new Error(`HTTP ${response.status}: ${response.statusText}`))
-        console.error('[Questionnaire] API URL:', requestUrl)
+        console.error(`[Questionnaire] API request failed: HTTP ${response.status}`)
         setSubmitError('Unable to submit your questionnaire. Please check your connection and try again.')
         return null
       }
-
-      console.log('[Questionnaire] Request succeeded')
 
       try {
         return adaptEngineResponse(responseBody, data)
@@ -355,9 +331,7 @@ function Questionnaire() {
     } catch (error) {
       const fetchError = error instanceof Error ? error : new Error('Unknown fetch error')
 
-      console.error('[Questionnaire] API request failed')
-      console.error('[Questionnaire] Error:', fetchError)
-      console.error('[Questionnaire] API URL:', requestUrl)
+      console.error('[Questionnaire] API request failed:', fetchError.message)
 
       setSubmitError('Unable to submit your questionnaire. Please check your connection and try again.')
       return null
