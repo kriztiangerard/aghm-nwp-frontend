@@ -5,6 +5,9 @@ import { formatCategory } from './format-labels'
 
 const FIELD_LABELS: Record<string, string> = {
   apps: 'Applications',
+  // The values already read "Wi-Fi 6", so these names do not start with "Wireless".
+  'wireless.standard': 'Design Standard',
+  'wireless.planStandard': 'Standard Used Instead',
   'powerProtection.estimatedLoadW': 'Power Protection Estimated Load (W)',
   'powerProtection.minUpsRatingW': 'Power Protection Minimum UPS Rating (W)',
 }

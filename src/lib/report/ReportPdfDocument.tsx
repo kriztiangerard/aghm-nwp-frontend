@@ -74,6 +74,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#E5E7EB",
   },
+  sectionAccent: {
+    borderLeftWidth: 4,
+    borderLeftColor: "#8200DA",
+    paddingLeft: 10,
+  },
   disclaimer: {
     paddingHorizontal: 14,
     paddingVertical: 12,
@@ -165,10 +170,12 @@ const styles = StyleSheet.create({
     fontSize: 9,
     fontWeight: "bold",
   },
-  // Sized for A4 landscape (842 x 595 pt) inside the page padding and below the heading.
+  // A4 landscape leaves 531 pt of height inside the padding. The heading and its spacing take
+  // about 60 pt; the image must fit in the rest with room to spare, or it is pushed to a new
+  // page and leaves a blank one behind.
   topologyImage: {
     width: 778,
-    height: 480,
+    height: 440,
     objectFit: "contain",
     marginTop: 8,
   },
@@ -553,14 +560,14 @@ export function ReportPdfDocument({
       </Page>
 
       {/* A page of its own, in landscape, so that wide networks stay readable. */}
-      <Page size="A4" orientation="landscape" style={styles.page}>
-        <Section title="Network Topology">
-          {topologySnapshot ? (
-            <Image src={topologySnapshot} style={styles.topologyImage} />
-          ) : (
-            <Text>Diagram unavailable</Text>
-          )}
-        </Section>
+      {/* Not Section: its margins and minPresenceAhead can force a page break here. */}
+      <Page size="A4" orientation="landscape" style={styles.page} wrap={false}>
+        <Text style={[styles.sectionTitle, styles.sectionAccent]}>Network Topology</Text>
+        {topologySnapshot ? (
+          <Image src={topologySnapshot} style={styles.topologyImage} />
+        ) : (
+          <Text>Diagram unavailable</Text>
+        )}
       </Page>
 
       <Page

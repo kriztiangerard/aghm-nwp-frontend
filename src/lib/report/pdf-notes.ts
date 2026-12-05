@@ -235,8 +235,9 @@ const FIELD_ORDER = [
 ]
 
 const FIELD_LABELS: Record<string, string> = {
-  'wireless.standard': 'Wireless standard',
-  'wireless.planStandard': 'Wireless standard used',
+  // The values already say "Wi-Fi 6", so these labels do not repeat it.
+  'wireless.standard': 'Design standard',
+  'wireless.planStandard': 'Standard used instead',
   'wireless.coveragePerFloor': 'Coverage per floor',
   'wireless.largeRoomOccupants': 'Large-room occupants excluded',
   'wireless.growth': 'Wireless growth allowance',
