@@ -235,7 +235,7 @@ function formatQuestionnaireRequirements(
       source: 'user',
     },
     {
-      label: 'Total users',
+      label: 'Total employees',
       value: formatValue(data.project.totalUsers),
       source: 'user',
     },
