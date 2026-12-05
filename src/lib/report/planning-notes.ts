@@ -169,7 +169,7 @@ export const FLAG_COPY: Record<string, FlagCopy> = {
   ),
   GATEWAY_SECURITY_TIER_FALLBACK: fixed(
     'action',
-    'No suitable gateway with advanced security was available, so this plan uses standard security. Check your security needs.',
+    'This vendor has no gateway with confirmed intrusion detection and prevention (IDS/IPS) that meets your need, so advanced security is not met. Check your security needs before buying.',
     'security-fallback',
   ),
   TOPOLOGY_DUAL_WAN_UNAVAILABLE: fixed(
@@ -438,7 +438,7 @@ function assumptionText(entry: LedgerEntry, has: (field: string) => boolean): { 
     }
     case 'securityTier':
       return note(
-        'No suitable gateway with advanced security was available, so this plan uses standard security.',
+        'This vendor has no gateway with confirmed intrusion detection and prevention (IDS/IPS) that meets your need.',
         'security-fallback',
       )
     case 'housing': {
