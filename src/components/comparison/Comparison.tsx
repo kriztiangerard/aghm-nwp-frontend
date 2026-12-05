@@ -98,13 +98,14 @@ const ComparisonView: React.FC<ComparisonProps> = ({
     : undefined;
   const selectedPlan = selectedLookup?.found ? selectedLookup.plan : undefined;
   const canContinue =
-    selectedTier !== null && selectedVendor !== undefined && selectedPlan?.complete === true;
+    selectedTier !== null && selectedVendor !== undefined && (selectedPlan?.reportable ?? selectedPlan?.complete) === true;
 
   // NWP-COMPARE-002: keep the selection on this card, but clear it when the
   // newly chosen vendor's plan is incomplete.
   const handleVendorChange = (tier: PlanTier, vendor: VendorName) => {
     setPanelChoice(tier, vendor);
-    if (selectedTier === tier && plansData?.[vendor]?.[tier]?.complete !== true) {
+    const next = plansData?.[vendor]?.[tier];
+    if (selectedTier === tier && (next?.reportable ?? next?.complete) !== true) {
       setSelectedTier(null);
     }
   };
@@ -202,7 +203,10 @@ function PlanPanel({
 }: PlanPanelProps) {
   const lookup = getPlan(plansData, vendor, tier);
   const completeVendors = vendorsWithPlans.filter(
-    (candidate) => plansData[candidate]?.[tier]?.complete === true,
+    (candidate) => {
+      const plan = plansData[candidate]?.[tier];
+      return (plan?.reportable ?? plan?.complete) === true;
+    },
   );
   const hasDefault = defaultVendor != null && vendorsWithPlans.includes(defaultVendor);
 
@@ -225,7 +229,7 @@ function PlanPanel({
           planData={lookup.plan}
           isSelected={isSelected}
           onSelect={onSelect}
-          selectable={lookup.plan.complete}
+          selectable={lookup.plan.reportable ?? lookup.plan.complete}
         />
       ) : (
         <section aria-label={`${tier} plan`} className="rounded-xl border bg-card p-6">

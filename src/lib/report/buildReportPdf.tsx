@@ -13,7 +13,7 @@ export async function buildReportPdf(
   report: ReportViewModel,
   topologySnapshot?: string | null,
 ): Promise<Blob> {
-  if (!report.planComplete) {
+  if (!report.planComplete && !report.planReportable) {
     throw new Error("Cannot export an incomplete network plan.");
   }
 

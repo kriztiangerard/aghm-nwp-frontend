@@ -26,7 +26,7 @@ interface PlanCardProps {
   // NWP-COMPARE-002
   isSelected: boolean;
   onSelect: () => void;
-  /** The plan's `complete` flag. False disables selection. */
+  /** False disables selection. */
   selectable: boolean;
 }
 
@@ -47,6 +47,8 @@ export const PlanCard: React.FC<PlanCardProps> = ({
   // note must not claim missing prices unless a line really has none.
   const hasUnpriced = planData.bom.some((l) => l.unitPrice === null);
   const unmetRequirements = [...new Set(planData.unmet)];
+  // Whether the plan has enough hardware to be drawn and reported.
+  const usable = planData.reportable ?? planData.complete;
 
   // NWP-COMPARE-002
   const titleId = useId();
@@ -115,18 +117,18 @@ export const PlanCard: React.FC<PlanCardProps> = ({
     >
       {/* Wide cards: the topology fills the left column from top to bottom;
           the header, hardware and cost sit on the right. Narrow cards, and
-          incomplete plans (no topology), use a single column. */}
+          unusable plans (no topology), use a single column. */}
       <div
         className={cn(
           "grid flex-1 grid-cols-1",
-          planData.complete &&
+          usable &&
             "@6xl/plan:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @6xl/plan:grid-rows-[auto_auto_1fr]",
         )}
       >
         <CardHeader
           className={cn(
             "flex flex-col gap-4 py-4 sm:flex-row sm:items-start sm:justify-between",
-            planData.complete && "@6xl/plan:col-start-2 @6xl/plan:row-start-1",
+            usable && "@6xl/plan:col-start-2 @6xl/plan:row-start-1",
           )}
         >
           <div className="min-w-0 space-y-3">
@@ -154,7 +156,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({
           {!isMobile && selectButton}
         </CardHeader>
 
-        {planData.complete && (
+        {usable && (
           <>
             <div
               className={cn(
@@ -182,7 +184,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({
         <CardContent
           className={cn(
             "min-w-0 space-y-4 py-4",
-            planData.complete
+            usable
               ? "@6xl/plan:col-start-2 @6xl/plan:row-start-2 @6xl/plan:border-t @6xl/plan:pb-0"
               : "border-t",
           )}
@@ -195,7 +197,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({
             >
               <p className="font-semibold flex items-center gap-1.5 text-amber-800 dark:text-amber-300">
                 <AlertTriangle className="w-4 h-4" aria-hidden="true" />
-                This plan is incomplete. Unmet requirements:
+                {usable ? "This plan does not meet every requirement:" : "This plan is incomplete. Unmet requirements:"}
               </p>
               <ul className="list-disc pl-5 space-y-0.5 text-foreground">
                 {unmetRequirements.map((u) => (

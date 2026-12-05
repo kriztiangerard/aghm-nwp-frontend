@@ -64,7 +64,7 @@ export default function BomTable({ bom }: BomTableProps) {
 
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
-      <Table className="w-full min-w-[850px] table-fixed">
+      <Table className="w-full min-w-[850px] table-fixed [&_td]:wrap-break-word [&_td]:whitespace-normal [&_th]:wrap-break-word [&_th]:whitespace-normal">
         <TableHeader>
           <TableRow>
             <TableHead className="w-[12%]">Category</TableHead>
@@ -82,7 +82,7 @@ export default function BomTable({ bom }: BomTableProps) {
         <TableBody>
           {bom.lines.map((line, index) => (
             <TableRow key={`${line.sku}-${index}`}>
-              <TableCell className="whitespace-nowrap">{formatCategory(line.category)}</TableCell>
+              <TableCell>{formatCategory(line.category)}</TableCell>
               <TableCell>
                 <div className="space-y-1">
                   <div>
@@ -123,12 +123,12 @@ export default function BomTable({ bom }: BomTableProps) {
                 </div>
               </TableCell>
               <TableCell className="break-all whitespace-normal">{line.sku}</TableCell>
-              <TableCell className="whitespace-nowrap">
+              <TableCell>
                 {line.isGeneric ? "Not specified" : line.vendor}
               </TableCell>
-              <TableCell className="whitespace-nowrap text-center">{line.qty}</TableCell>
+              <TableCell className="text-center">{line.qty}</TableCell>
               <TableCell className="text-right">
-                <div className="whitespace-nowrap">
+                <div>
                   {formatMoney(line.unitPrice, bom.currency)}
                 </div>
                 {/* Price statuses sit below the price, as on the comparison page. */}
@@ -155,7 +155,7 @@ export default function BomTable({ bom }: BomTableProps) {
                   </div>
                 )}
               </TableCell>
-              <TableCell className="whitespace-nowrap text-right">
+              <TableCell className="text-right">
                 {line.unitPrice === null || !Number.isFinite(line.unitPrice)
                   ? "Price on request"
                   : formatMoney(line.lineTotal, bom.currency)}
@@ -194,7 +194,7 @@ export default function BomTable({ bom }: BomTableProps) {
                 ? "Equipment subtotal (known prices)"
                 : "Estimated total"}
             </TableCell>
-            <TableCell className="whitespace-nowrap text-right font-semibold">
+            <TableCell className="text-right font-semibold">
               {formatMoney(bom.total, bom.currency)}
             </TableCell>
           </TableRow>

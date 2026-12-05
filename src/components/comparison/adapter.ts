@@ -9,6 +9,7 @@ import {
   type VendorName,
   type VendorPlansPayload,
 } from "./types";
+import { canReport } from "@/lib/report/reportable";
 
 
 // ---------------------------------------------------------------------------
@@ -216,6 +217,7 @@ const adaptPlan = (
     totalCost: plan.bom.total ?? 0,
     totalIsPartial: plan.bom.totalIsPartial,
     complete: plan.complete,
+    reportable: canReport(plan),
     unmet: plan.unmet.map(formatUnmet),
     generatedAt,
     currency: plan.bom.currency,

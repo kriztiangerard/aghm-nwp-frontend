@@ -54,7 +54,7 @@ export default function InstallationMaterialsSummary({
   // Same frame, column sizing and empty row as the Network Equipment BOM table.
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
-      <Table className="w-full min-w-[850px] table-fixed">
+      <Table className="w-full min-w-[850px] table-fixed [&_td]:wrap-break-word [&_td]:whitespace-normal [&_th]:wrap-break-word [&_th]:whitespace-normal">
         <TableHeader>
           <TableRow>
             <TableHead className="w-[20%]">Material</TableHead>
@@ -76,7 +76,7 @@ export default function InstallationMaterialsSummary({
                 {formatMaterialDescription(item)}
               </TableCell>
               <TableCell>{displayValue(item.unit)}</TableCell>
-              <TableCell className="whitespace-nowrap text-right">
+              <TableCell className="text-right">
                 {formatPrice(item, materials?.currency)}
               </TableCell>
             </TableRow>

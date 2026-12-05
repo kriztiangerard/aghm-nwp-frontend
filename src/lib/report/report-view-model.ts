@@ -4,6 +4,7 @@ import {
   getDisclaimerBlock,
   type DisclaimerBlock,
 } from '../../lib/disclaimers'
+import { canReport, unmetReasons } from './reportable'
 import {
   humanizeField,
   humanizeLimitation,
@@ -66,6 +67,9 @@ export interface ReportViewModel {
   selectedVendor: string
   selectedPlanType: ReportPlanType
   planComplete: boolean
+  /** An incomplete plan that may still be exported, with the reasons it is incomplete. */
+  planReportable?: boolean
+  unmetRequirements?: string[]
   hardware: ReportBomLine[]
   bom: {
     currency: string
@@ -782,6 +786,8 @@ export function buildReport(
     selectedVendor: selectedPlan.vendor,
     selectedPlanType: selectedPlan.planType,
     planComplete: selectedPlan.complete,
+    planReportable: canReport(selectedPlan),
+    unmetRequirements: unmetReasons(selectedPlan),
     hardware: bomLines,
     bom: {
       currency: selectedPlan.bom.currency,

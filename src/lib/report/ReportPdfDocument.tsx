@@ -9,6 +9,7 @@ import {
   Font,
 } from "@react-pdf/renderer";
 
+import { UNMET_PLAN_ADVICE, UNMET_PLAN_TITLE } from "./reportable";
 import interRegular from "@fontsource/inter/files/inter-latin-400-normal.woff?url";
 import interBold from "@fontsource/inter/files/inter-latin-700-normal.woff?url";
 import interRegularExtended from "@fontsource/inter/files/inter-latin-ext-400-normal.woff?url";
@@ -460,6 +461,18 @@ export function ReportPdfDocument({
             </Text>
           ))}
         </View>
+
+        {(report.unmetRequirements?.length ?? 0) > 0 && (
+          <View style={styles.disclaimer} wrap={false}>
+            <Text style={styles.disclaimerTitle}>{UNMET_PLAN_TITLE}</Text>
+            <Text style={styles.disclaimerText}>{UNMET_PLAN_ADVICE}</Text>
+            {report.unmetRequirements?.map((reason) => (
+              <Text key={reason} style={styles.disclaimerText}>
+                - {reason}
+              </Text>
+            ))}
+          </View>
+        )}
 
         <Section title="Network Requirements">
           <View style={{ flexDirection: "row", gap: 8 }}>

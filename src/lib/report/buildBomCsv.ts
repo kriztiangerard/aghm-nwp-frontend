@@ -45,7 +45,7 @@ const HEADERS = [
 export function bomToCsv(viewModel: ReportViewModel): string {
   const { bom, generatedAtIso } = viewModel;
 
-  if (!viewModel.planComplete) {
+  if (!viewModel.planComplete && !viewModel.planReportable) {
     throw new Error("Cannot export CSV for an incomplete plan.");
   }
 
@@ -56,6 +56,9 @@ export function bomToCsv(viewModel: ReportViewModel): string {
     csvRow(["Generation Date and Time", disclaimer.generatedAtLine]),
     csvRow(["Price Disclaimer", disclaimer.paragraphs[0]]),
     csvRow(["Planning Stage Disclaimer", disclaimer.paragraphs[1]]),
+    ...(viewModel.unmetRequirements ?? []).map((reason) =>
+      csvRow(["Warning: requirement not met", reason]),
+    ),
     "",
     csvRow(HEADERS),
   ];
@@ -115,8 +118,11 @@ export function bomToCsv(viewModel: ReportViewModel): string {
 export function buildBomCsv(
   bom: ReportViewModel["bom"],
   generatedAt: string,
+  unmetRequirements: string[] = [],
 ): string {
+  // The report page only calls this for a plan it may export; the reasons become warning rows.
   const viewModel = {
+    unmetRequirements,
     bom,
     generatedAtIso: generatedAt,
     planComplete: true,

@@ -180,7 +180,7 @@ export const FLAG_COPY: Record<string, FlagCopy> = {
     'action',
     'Check that the gateway supports two internet links. The diagram shows only one.',
   ),
-  TOPOLOGY_PARTIAL: fixed('action', 'This plan is incomplete, so the diagram is not a full design.', 'incomplete'),
+  TOPOLOGY_PARTIAL: fixed('action', 'This plan is incomplete. Check the diagram against the unmet requirements.', 'incomplete'),
   TOPOLOGY_WIFI_DEVICES_WITHOUT_AP: fixed(
     'action',
     'Wi-Fi devices were entered, but this plan has no access point.',
@@ -246,7 +246,7 @@ export const FLAG_COPY: Record<string, FlagCopy> = {
     'partial-price',
   ),
   BOM_PRICE_STALE: fixed('action', 'Some prices may be out of date. Confirm them with a supplier.'),
-  BOM_PLAN_INCOMPLETE: fixed('action', 'This plan is missing required equipment.', 'incomplete'),
+  BOM_PLAN_INCOMPLETE: fixed('action', 'This plan does not meet every requirement. Check what is unmet before buying.', 'incomplete'),
   UNPRICED_SKUS_EXCLUDED: fixed('info', 'Devices without a price were not considered.'),
   CONNECTION_TYPE_NOT_CHECKED: fixed(
     'action',

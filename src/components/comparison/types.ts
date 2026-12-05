@@ -50,6 +50,8 @@ export interface NetworkPlanData {
   totalCost: number; // sum of the priced lines only
   totalIsPartial: boolean; // true when any line has a null price
   complete: boolean;
+  /** True for a complete plan, or one whose only gaps are gateway features. Absent means `complete`. */
+  reportable?: boolean;
   unmet: string[]; // unmet requirements, shown when !complete
   generatedAt: string; // from the handler (the engine has no clock); was pricingTimestamp
   currency: string;

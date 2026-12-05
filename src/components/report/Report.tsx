@@ -21,6 +21,7 @@ import type { Plan } from "@/types/api-types";
 import { DisclaimerAlert } from "./disclaimeralert";
 import { toVendorName } from "@/components/comparison/adapter";
 import { formatCategory } from "@/lib/report/format-labels";
+import { canReport, UNMET_PLAN_ADVICE, UNMET_PLAN_TITLE } from "@/lib/report/reportable";
 
 function formatMoney(value: number | null, currency: string): string {
   if (value === null || !Number.isFinite(value)) return "Price on request";
@@ -116,7 +117,7 @@ export default function Report() {
     return <Navigate to={returnTo} replace />;
   }
 
-  if (!plan.complete) {
+  if (!(plan.reportable ?? plan.complete)) {
     return <Navigate to={returnTo} replace />;
   }
 
@@ -128,7 +129,7 @@ export default function Report() {
       candidate.planType === backendPlanType,
   );
 
-  if (!backendPlan || !backendPlan.complete) {
+  if (!backendPlan || !canReport(backendPlan)) {
     return <Navigate to={returnTo} replace />;
   }
 
@@ -141,8 +142,8 @@ export default function Report() {
     result.questionnaireData,
   );
 
-  // The route guard and source engine plan must both confirm completeness.
-  if (!report.planComplete) {
+  // The route guard and source engine plan must both allow the report.
+  if (!report.planComplete && !report.planReportable) {
     return <Navigate to={returnTo} replace />;
   }
 
@@ -156,6 +157,7 @@ const handleCsvDownload = () => {
   const csv = buildBomCsv(
     backendPlan.bom,
     result.engineResult.generatedAt,
+    report.unmetRequirements,
   );
 
   const fileName = `${safeFileName(report.project.companyName)}-${backendPlanType}-bom.csv`;
@@ -294,10 +296,23 @@ const handleCsvDownload = () => {
             </p>
           </div>
           <span className="rounded-full bg-muted px-3 py-1 text-sm font-medium">
-            Complete plan
+            {report.planComplete ? "Complete plan" : "Requirements not fully met"}
           </span>
         </div>
       </section>
+
+      {!report.planComplete && (
+        <section
+          role="alert"
+          className="space-y-2 rounded-xl border border-amber-500/50 bg-amber-500/10 p-5 text-sm"
+        >
+          <h2 className="font-semibold text-amber-800 dark:text-amber-300">{UNMET_PLAN_TITLE}</h2>
+          <p>{UNMET_PLAN_ADVICE}</p>
+          <ul className="list-disc pl-5">
+            {report.unmetRequirements?.map((reason) => <li key={reason}>{reason}</li>)}
+          </ul>
+        </section>
+      )}
 
       <section className="space-y-3">
         <h1 className="text-2xl font-bold">Network Plan for {report.project.companyName}</h1>
@@ -447,6 +462,12 @@ const handleCsvDownload = () => {
           </p>
         ))}
       </div>
+
+      {report.unmetRequirements?.map((reason) => (
+        <p key={reason} className="mt-3 text-sm font-medium text-amber-800 dark:text-amber-300">
+          Warning: requirement not met. {reason}
+        </p>
+      ))}
 
       <div className="mt-5 overflow-x-auto rounded-lg border">
         <table className="w-full min-w-[950px] text-left text-sm">
