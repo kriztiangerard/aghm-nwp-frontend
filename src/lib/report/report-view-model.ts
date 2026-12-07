@@ -605,7 +605,7 @@ function formatEngineeringRequirements(
       'Additional PoE load',
       requirements.otherPoeLoadW == null
         ? null
-        : `${requirements.otherPoeLoadW} W`,
+        : `${Math.round(requirements.otherPoeLoadW * 10) / 10} W`,
     ],
   ]
 
