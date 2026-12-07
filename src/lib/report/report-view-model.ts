@@ -697,6 +697,7 @@ const FLAG_COVERED_BY_LIMITATION: Record<string, RegExp> = {
     /^The rack or cabinet in the Bill of Materials is a generic size/,
   BOM_PLAN_INCOMPLETE: /^Requirement not met by /,
   GATEWAY_SECURITY_TIER_FALLBACK: /^Default or estimate used: Security Tier: /,
+  GATEWAY_IDPS_RECOMMENDED: /^Default or estimate used: Security Tier: /,
 }
 
 /**

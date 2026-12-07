@@ -169,7 +169,12 @@ export const FLAG_COPY: Record<string, FlagCopy> = {
   ),
   GATEWAY_SECURITY_TIER_FALLBACK: fixed(
     'action',
-    'This vendor has no gateway with confirmed intrusion detection and prevention (IDS/IPS) that meets your need, so advanced security is not met. Check your security needs before buying.',
+    'This vendor has no gateway with confirmed intrusion detection and prevention (IDS/IPS) that meets your need, so advanced security is not met. Card payments need it. Check your security needs before buying.',
+    'security-fallback',
+  ),
+  GATEWAY_IDPS_RECOMMENDED: fixed(
+    'action',
+    'This vendor has no gateway with confirmed intrusion detection and prevention (IDS/IPS) that meets your need. IDS/IPS is recommended for sensitive data but not required, so the plan uses a gateway without it. Check its security features before buying.',
     'security-fallback',
   ),
   TOPOLOGY_DUAL_WAN_UNAVAILABLE: fixed(
@@ -397,7 +402,7 @@ function assumptionText(entry: LedgerEntry, has: (field: string) => boolean): { 
     case 'sensitiveData':
       return note(
         /Not sure/.test(reason)
-          ? 'You were not sure about sensitive data, so the plan treats your data as sensitive.'
+          ? 'You were not sure about sensitive data, so the plan keeps sensitive data on its own network, but does not require intrusion detection and prevention (IDS/IPS).'
           : 'You selected live payments (POS), so the plan treats your data as sensitive.',
       )
     case 'locations':
