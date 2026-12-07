@@ -120,6 +120,8 @@ interface EnginePlan {
   vendor: string
   planType: ReportPlanType
   complete: boolean
+  items: Array<{ category: string; sku: string; qty: number }>
+  unmet: Array<{ category?: string; vendor?: string; reason?: string }>
   wireless?: PlanWireless
   bom: {
     currency: string

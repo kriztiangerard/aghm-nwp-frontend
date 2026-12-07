@@ -5,9 +5,11 @@
  * unmet is a gateway feature (for example IDS/IPS or VPN). The engine records a gateway requirement as unmet
  * while still listing a gateway only in that case. A plan missing hardware would export a short total.
  */
+// Engine unmet entries are { category, vendor, reason } (contracts.js, Plan), but the callers type every field
+// as optional, so this accepts that; an entry without a category is not a gateway feature.
 export interface ReportableSource {
   complete: boolean;
-  unmet: ReadonlyArray<{ category: string; reason: string }>;
+  unmet: ReadonlyArray<{ category?: string; reason?: string }>;
   items: ReadonlyArray<{ category: string }>;
 }
 
@@ -28,5 +30,9 @@ export function canReport(plan: ReportableSource): boolean {
 }
 
 export function unmetReasons(plan: ReportableSource): string[] {
-  return plan.complete ? [] : [...new Set(plan.unmet.map((entry) => entry.reason))];
+  if (plan.complete) return [];
+  const reasons = plan.unmet
+    .map((entry) => entry.reason)
+    .filter((reason): reason is string => typeof reason === "string" && reason.length > 0);
+  return [...new Set(reasons)];
 }
