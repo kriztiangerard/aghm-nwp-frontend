@@ -7,20 +7,16 @@ import { usePlanResult } from "../comparison/plan-result-context";
 import { useSelectedPlan } from "../comparison/selected-plan-context";
 import { TopologyGraph } from "@/components/topology/topology-graph";
 import InstallationMaterialsSummary from "./InstallationMaterialsSummary";
-import BomTable from "./BomTable";
+import HardwareBomCards from "./HardwareBomCards";
 import BomStatusLegend from "./BomStatusLegend";
 import RequirementsPanel from "./RequirementsPanel";
 import PlanningNotes from "./PlanningNotes";
-import {
-  buildReport,
-  type ReportBomLine,
-} from "@/lib/report/report-view-model";
+import { buildReport } from "@/lib/report/report-view-model";
 import { buildBomCsv, downloadCsv } from "@/lib/buildBomCsv";
 import { getDisclaimerBlock } from "@/lib/disclaimers";
 import type { Plan } from "@/types/api-types";
 import { DisclaimerAlert } from "./disclaimeralert";
 import { toVendorName } from "@/components/comparison/adapter";
-import { formatCategory } from "@/lib/report/format-labels";
 import { canReport, UNMET_PLAN_ADVICE, UNMET_PLAN_TITLE } from "@/lib/report/reportable";
 
 function formatMoney(value: number | null, currency: string): string {
@@ -38,45 +34,6 @@ function safeFileName(value: string): string {
     .replace(/[^a-z0-9-_]+/gi, "-")
     .replace(/^-+|-+$/g, "")
     .toLowerCase() || "network-plan";
-}
-
-function HardwareList({ lines }: { lines: ReportBomLine[] }) {
-  if (lines.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        No recommended hardware items were provided.
-      </p>
-    );
-  }
-
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {lines.map((line, index) => (
-        <article
-          key={`${line.sku}-${index}`}
-          className="rounded-lg border bg-card p-4"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <h3 className="font-medium">{line.name}</h3>
-            <span className="rounded-full bg-muted px-2 py-1 text-xs">
-              Qty: {line.qty}
-            </span>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {formatCategory(line.category)} · {line.vendor}
-          </p>
-          <p className="mt-2 text-xs text-muted-foreground">
-            SKU: {line.sku}
-          </p>
-          {line.isGeneric && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              Generic component
-            </p>
-          )}
-        </article>
-      ))}
-    </div>
-  );
 }
 
 export default function Report() {
@@ -365,17 +322,17 @@ const handleCsvDownload = () => {
 
       <RequirementsPanel requirements={report.requirements} />
 
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold">Recommended hardware</h2>
-        <HardwareList lines={report.hardware} />
-      </section>
-
+      {/* The recommended hardware list and the Network Equipment BOM, as one list of cards
+          (manuscript, Final Report page: both are on the page). */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <h2 className="text-xl font-semibold">Network Equipment BOM</h2>
+          <h2 className="text-xl font-semibold">Recommended hardware and Bill of Materials</h2>
           <BomStatusLegend />
         </div>
-        <BomTable bom={report.bom} />
+        <p className="text-sm text-muted-foreground">
+          Select a device to see its details, as in the topology.
+        </p>
+        <HardwareBomCards bom={report.bom} plan={plan} />
       </section>
 
       <section className="space-y-4">

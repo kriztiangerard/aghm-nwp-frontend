@@ -6,13 +6,13 @@ interface RequirementsPanelProps {
   requirements: ReportRequirement[];
 }
 
-/** The report's "Network requirements" list in a collapsible panel. Open by default. */
+/** The report's "Network requirements" list in a collapsible panel. Closed by default. */
 export default function RequirementsPanel({
   requirements,
 }: RequirementsPanelProps) {
   return (
     <section>
-      <Collapsible.Root defaultOpen className="rounded-xl border bg-card">
+      <Collapsible.Root className="rounded-xl border bg-card">
         <h2 className="text-xl font-semibold">
           <Collapsible.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Network requirements
