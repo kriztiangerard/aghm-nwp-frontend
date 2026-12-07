@@ -26,6 +26,7 @@ const KNOWN_ROLES = new Set<TopologyRole>([
 const KNOWN_EDGE_TYPES = new Set<TopologyEdgeType>([
   'wan',
   'uplink',
+  'cascade',
   'poe',
   'access',
   'management',

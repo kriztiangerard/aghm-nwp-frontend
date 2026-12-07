@@ -63,6 +63,45 @@ export function TopologyEdgeMarkers({ prefix }: { prefix: string }) {
   );
 }
 
+/**
+ * NWP-ENGINE-020: the lead switch and the other switches of a floor sit in one
+ * row, so a cascade link leaves the lead's bottom, runs along the first lane
+ * under the row and rises into the other switch's bottom. Both ends sit a
+ * little left of centre, so the link never runs on top of the device links
+ * that leave each switch from its centre.
+ */
+const CASCADE_OFFSET_X = 28;
+const CASCADE_RADIUS = 8;
+
+function cascadePath(
+  sourceX: number,
+  sourceY: number,
+  targetX: number,
+  targetBottom: number,
+  laneY: number,
+): string {
+  const x1 = sourceX - CASCADE_OFFSET_X;
+  const x2 = targetX - CASCADE_OFFSET_X;
+  const direction = x2 >= x1 ? 1 : -1;
+  const r = Math.max(
+    0,
+    Math.min(
+      CASCADE_RADIUS,
+      Math.abs(x2 - x1) / 2,
+      laneY - sourceY,
+      laneY - targetBottom,
+    ),
+  );
+  return [
+    `M ${x1} ${sourceY}`,
+    `L ${x1} ${laneY - r}`,
+    `Q ${x1} ${laneY} ${x1 + direction * r} ${laneY}`,
+    `L ${x2 - direction * r} ${laneY}`,
+    `Q ${x2} ${laneY} ${x2} ${laneY - r}`,
+    `L ${x2} ${targetBottom}`,
+  ].join(' ');
+}
+
 export function TopologyEdge({
   id,
   sourceX,
@@ -78,14 +117,24 @@ export function TopologyEdge({
   const style = EDGE_VARIANT_STYLES[variant];
   const label = describeEdge(data);
 
+  const cascadeLane = data?.linkType === "cascade" ? data.laneY : undefined;
+  const cascadeBottom = data?.cascadeTargetBottom;
+  const cascade =
+    typeof cascadeLane === "number" &&
+    typeof cascadeBottom === "number" &&
+    cascadeLane > sourceY &&
+    cascadeLane > cascadeBottom;
+
   // A lane from the layout keeps this link's horizontal run apart from the
   // links of the other switches on the floor (assignSwitchLanes in layout.ts).
   const laneY =
-    typeof data?.laneY === "number" && data.laneY > sourceY && data.laneY < targetY
+    typeof data?.laneY === "number" &&
+    data.laneY > sourceY &&
+    (cascade || data.laneY < targetY)
       ? data.laneY
       : undefined;
 
-  const [path, centerX, centerY] = getSmoothStepPath({
+  const [smoothPath, centerX, centerY] = getSmoothStepPath({
     sourceX,
     sourceY,
     sourcePosition,
@@ -93,8 +142,11 @@ export function TopologyEdge({
     targetY,
     targetPosition,
     borderRadius: 10,
-    ...(laneY !== undefined ? { centerY: laneY } : {}),
+    ...(laneY !== undefined && !cascade ? { centerY: laneY } : {}),
   });
+  const path = cascade
+    ? cascadePath(sourceX, sourceY, targetX, cascadeBottom as number, cascadeLane as number)
+    : smoothPath;
 
   // An edge from a right-side handle down into a card's top is L-shaped, and
   // the default label point (midway between the ends) floats off the line.
@@ -104,7 +156,12 @@ export function TopologyEdge({
     sourcePosition === Position.Right && targetPosition === Position.Top;
   // On a lane, the label sits where the link turns down into its device: each
   // switch's labels share its lane, and a device's labels stack one lane apart.
-  const labelX = laneY !== undefined || lShaped ? targetX : centerX;
+  // A cascade label sits on its lane under the switch it feeds.
+  const labelX = cascade
+    ? targetX - CASCADE_OFFSET_X
+    : laneY !== undefined || lShaped
+      ? targetX
+      : centerX;
   const labelY =
     laneY !== undefined ? laneY : lShaped ? (sourceY + targetY) / 2 : centerY;
 
