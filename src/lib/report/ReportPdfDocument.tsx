@@ -217,15 +217,21 @@ function money(value: number | null, currency: string): string {
   })}`;
 }
 
+/** Up to this many hardware rows, the Recommended Hardware table is kept on one page. */
+const HARDWARE_ROWS_KEPT_TOGETHER = 14;
+
 function Section({
   title,
   children,
+  keepTogether = false,
 }: {
   title: string;
   children: React.ReactNode;
+  /** Keep the title and content on one page (short tables only). */
+  keepTogether?: boolean;
 }) {
   return (
-    <View style={styles.section}>
+    <View style={styles.section} wrap={!keepTogether}>
       <Text
         style={[
           styles.sectionTitle,
@@ -391,6 +397,21 @@ function NotesAndLimitations({ notes }: { notes: PdfNotes }) {
     return <Text>No additional notes or limitations provided.</Text>;
   }
 
+  // Two per row: the tail is the last full or partial row.
+  const tailSize = assumptions.length % 2 === 0 ? 2 : 1;
+  const assumptionsBeforeTail = assumptions.slice(0, Math.max(0, assumptions.length - tailSize));
+  const assumptionsTail = assumptions.slice(assumptionsBeforeTail.length);
+  const renderAssumption = (assumption: (typeof assumptions)[number], index: number) => (
+    <View
+      key={`${assumption.label}-${index}`}
+      style={{ width: "50%", paddingRight: 8, marginBottom: 7 }}
+      wrap={false}
+    >
+      <Text style={styles.requirementLabel}>{assumption.label}</Text>
+      <Text style={styles.requirementValue}>{assumption.value}</Text>
+    </View>
+  );
+
   return (
     <View>
       <NoteGroup title="Equipment and Availability" notes={equipment} />
@@ -403,24 +424,24 @@ function NotesAndLimitations({ notes }: { notes: PdfNotes }) {
             Planning Assumptions
           </Text>
           <View style={styles.requirementsGrid}>
-            {assumptions.map((assumption, index) => (
-              <View
-                key={`${assumption.label}-${index}`}
-                style={{ width: "50%", paddingRight: 8, marginBottom: 7 }}
-                wrap={false}
-              >
-                <Text style={styles.requirementLabel}>{assumption.label}</Text>
-                <Text style={styles.requirementValue}>{assumption.value}</Text>
-              </View>
-            ))}
+            {assumptionsBeforeTail.map(renderAssumption)}
           </View>
-          {powerAdvisory && (
-            <View style={styles.advisory} wrap={false}>
-              <Text style={styles.noteLine}>
-                <Text style={styles.noteLabel}>Power advisory:</Text> {powerAdvisory}
-              </Text>
+          {/* The last row of assumptions and the power advisory stay on one page, so the
+              advisory is never left alone at the top of a page. */}
+          <View wrap={false}>
+            <View style={styles.requirementsGrid}>
+              {assumptionsTail.map((assumption, index) =>
+                renderAssumption(assumption, assumptionsBeforeTail.length + index),
+              )}
             </View>
-          )}
+            {powerAdvisory && (
+              <View style={styles.advisory}>
+                <Text style={styles.noteLine}>
+                  <Text style={styles.noteLabel}>Power advisory:</Text> {powerAdvisory}
+                </Text>
+              </View>
+            )}
+          </View>
         </View>
       )}
     </View>
@@ -525,12 +546,17 @@ export function ReportPdfDocument({
           </View>
         </Section>
 
-        <Section title="Recommended Hardware">
+        {/* A short table moves to the next page whole, instead of leaving its title and an empty
+            header bar at the bottom of this one. A long table still breaks between rows. */}
+        <Section
+          title="Recommended Hardware"
+          keepTogether={report.hardware.length <= HARDWARE_ROWS_KEPT_TOGETHER}
+        >
           {report.hardware.length === 0 ? (
             <Text>No recommended hardware provided.</Text>
           ) : (
             <View>
-              <View style={styles.tableHeader} minPresenceAhead={45}>
+              <View style={styles.tableHeader} minPresenceAhead={45} wrap={false}>
                 <Text style={[styles.tableCell, { width: "30%" }]}>
                   Device / Model
                 </Text>

@@ -78,6 +78,13 @@ export function TopologyEdge({
   const style = EDGE_VARIANT_STYLES[variant];
   const label = describeEdge(data);
 
+  // A lane from the layout keeps this link's horizontal run apart from the
+  // links of the other switches on the floor (assignSwitchLanes in layout.ts).
+  const laneY =
+    typeof data?.laneY === "number" && data.laneY > sourceY && data.laneY < targetY
+      ? data.laneY
+      : undefined;
+
   const [path, centerX, centerY] = getSmoothStepPath({
     sourceX,
     sourceY,
@@ -86,6 +93,7 @@ export function TopologyEdge({
     targetY,
     targetPosition,
     borderRadius: 10,
+    ...(laneY !== undefined ? { centerY: laneY } : {}),
   });
 
   // An edge from a right-side handle down into a card's top is L-shaped, and
@@ -94,8 +102,11 @@ export function TopologyEdge({
   // switches route their device links this way).
   const lShaped =
     sourcePosition === Position.Right && targetPosition === Position.Top;
-  const labelX = lShaped ? targetX : centerX;
-  const labelY = lShaped ? (sourceY + targetY) / 2 : centerY;
+  // On a lane, the label sits where the link turns down into its device: each
+  // switch's labels share its lane, and a device's labels stack one lane apart.
+  const labelX = laneY !== undefined || lShaped ? targetX : centerX;
+  const labelY =
+    laneY !== undefined ? laneY : lShaped ? (sourceY + targetY) / 2 : centerY;
 
   const marker = showsDirection(data)
     ? `url(#${markerId(prefix, variant)})`

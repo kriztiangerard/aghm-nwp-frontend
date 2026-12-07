@@ -548,7 +548,9 @@ function vendorNotes(entries: LedgerEntry[], planType: 'CE' | 'HP'): PlanningNot
     add(
       'vendor-rule',
       preferred && preferred !== 'none'
-        ? `We compare complete plans, starting with the ${preferred.toLowerCase()} price tier (a team grouping of vendors). Plans with every price listed come first, then the lowest total.`
+        ? planType === 'CE'
+          ? `We compare complete plans in the ${preferred.toLowerCase()} price tier and any cheaper tier (a team grouping of vendors). Plans with every price listed come first, then the lowest total.`
+          : `We compare complete plans, starting with the ${preferred.toLowerCase()} price tier (a team grouping of vendors). Plans with every price listed come first, then the lowest total.`
         : 'We compare complete plans. Plans with every price listed come first, then the lowest total.',
     )
   }
