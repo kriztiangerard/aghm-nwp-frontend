@@ -72,6 +72,13 @@ const FLOOR_LAYOUT = {
   zonePadBottom: 20,
   zoneGap: 40,
   rowGap: 64, // room for edge labels between rows
+  /**
+   * Vertical distance between the horizontal runs ("lanes") of switch-to-device
+   * links when a floor has several switches. Each switch gets its own lane, so
+   * its links never run on top of another switch's links, and a label (16 px
+   * tall) fits on each lane.
+   */
+  lanePitch: 22,
   nodeGap: 24,
   servicesGap: 48,
   /**
@@ -438,9 +445,12 @@ function layoutBlock(
   let y = padTop;
   let placedRows = 0;
 
+  // Switches to devices: one lane per switch, with half a pitch above and below.
+  const switchToDeviceGap = Math.max(L.rowGap, L.lanePitch * (rows[0].length + 1));
+
   rows.forEach((row, rowIndex) => {
     if (row.length === 0) return;
-    if (placedRows > 0) y += L.rowGap;
+    if (placedRows > 0) y += rowIndex === 1 && rows[0].length > 1 ? switchToDeviceGap : L.rowGap;
 
     const h = rowHeight(row);
     const place = (node: TopologyFlowNode, x: number) =>
@@ -848,6 +858,69 @@ function rememberLayout(
  *
  * The graph fingerprint prevents stale cache hits when graph content changes.
  */
+/**
+ * Lanes for links from a row of switches down to the devices below them.
+ *
+ * Without lanes every link turns at the same height, so the links of several
+ * switches run on top of each other and their labels pile up. Here each switch
+ * (left to right) gets its own height between the switch row and the device
+ * row; all its links turn there. Labels sit where a link turns down into its
+ * device, so a device's labels stack one lane apart. Spine edges are left out.
+ */
+function assignSwitchLanes(
+  nodes: FlowNode<FlowNodeData>[],
+  edges: TopologyFlowEdge[],
+  spine: Spine,
+  zones: TopologyZone[],
+): Map<string, number> {
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  const bottom = (node: FlowNode<FlowNodeData>) => node.position.y + (node.height ?? 0);
+  const zoneOf = (node: FlowNode<FlowNodeData>) =>
+    zones.find(
+      (zone) =>
+        node.position.x >= zone.x &&
+        node.position.x < zone.x + zone.width &&
+        node.position.y >= zone.y &&
+        node.position.y < zone.y + zone.height,
+    )?.id ?? UNZONED;
+
+  // Group the links by floor block (a single-floor plan has one block): the
+  // block's switches share one set of lanes.
+  type Link = {
+    edge: TopologyFlowEdge;
+    source: FlowNode<FlowNodeData>;
+    target: FlowNode<FlowNodeData>;
+  };
+  const groups = new Map<string, Link[]>();
+  for (const edge of edges) {
+    if (spine.memberColumn.has(edge.source) || spine.memberColumn.has(edge.target)) continue;
+    const source = byId.get(edge.source);
+    const target = byId.get(edge.target);
+    if (!source || !target || source.data.role !== 'switch' || target.data.role === 'switch') continue;
+    if (target.position.y <= bottom(source)) continue;
+
+    const key = zoneOf(source);
+    groups.set(key, [...(groups.get(key) ?? []), { edge, source, target }]);
+  }
+
+  const lanes = new Map<string, number>();
+  for (const links of groups.values()) {
+    const sources = [...new Map(links.map(({ source }) => [source.id, source])).values()].sort(
+      (a, b) => a.position.x - b.position.x || a.id.localeCompare(b.id),
+    );
+    if (sources.length < 2) continue;
+
+    const sourcesBottom = Math.max(...sources.map(bottom));
+    const targetsTop = Math.min(...links.map(({ target }) => target.position.y));
+    if (targetsTop <= sourcesBottom) continue;
+    const pitch = (targetsTop - sourcesBottom) / (sources.length + 1);
+    const laneOf = new Map(sources.map((source, index) => [source.id, sourcesBottom + pitch * (index + 1)]));
+    for (const { edge, source } of links) lanes.set(edge.id, laneOf.get(source.id)!);
+  }
+
+  return lanes;
+}
+
 export function layoutGraph(
   graph: LayoutInput,
   cacheKey?: string,
@@ -922,6 +995,7 @@ export function layoutGraph(
   });
 
   const stackedCore = spine.columns.length > 0 && hasStackedCore(spine);
+  const lanes = assignSwitchLanes(nodes, sortedEdges, spine, zones);
 
   // Top-row edges run horizontally between the facing sides of the columns.
   const edges: TopologyFlowEdge[] = sortedEdges.map((edge) => {
@@ -940,7 +1014,10 @@ export function layoutGraph(
       targetColumn === undefined ||
       sourceColumn === targetColumn
     ) {
-      return edge;
+      const laneY = lanes.get(edge.id);
+      return laneY === undefined || !edge.data
+        ? edge
+        : { ...edge, data: { ...edge.data, laneY } };
     }
 
     const leftToRight = sourceColumn < targetColumn;

@@ -138,6 +138,11 @@ export interface FlowEdgeData extends Record<string, unknown> {
    * arrowhead, so no direction is implied.
    */
   drawnReversed?: boolean;
+  /**
+   * Height (flow coordinates) of this link's horizontal run, set by the layout
+   * when several switches feed one device row (see assignSwitchLanes).
+   */
+  laneY?: number;
 }
 
 export type TopologyFlowEdge = Edge<FlowEdgeData>;
