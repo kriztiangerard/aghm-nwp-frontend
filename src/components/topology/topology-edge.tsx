@@ -156,7 +156,7 @@ export function TopologyEdge({
     sourcePosition === Position.Right && targetPosition === Position.Top;
   // On a lane, the label sits where the link turns down into its device: each
   // switch's labels share its lane, and a device's labels stack one lane apart.
-  // A cascade label sits on its lane under the switch it feeds.
+  // (A cascade link has no label; this keeps its position defined if one is added.)
   const labelX = cascade
     ? targetX - CASCADE_OFFSET_X
     : laneY !== undefined || lShaped

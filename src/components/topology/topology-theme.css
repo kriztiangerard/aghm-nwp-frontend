@@ -88,6 +88,8 @@
 
   /* Edge strokes. Each variant also differs in width or dash, not colour alone. */
   --topo-edge-copper: var(--muted-foreground);
+  /* Switch-to-switch links: amber, apart from the green PoE/Wi-Fi links and grey copper (about 3.9:1 on the page). */
+  --topo-edge-cascade: oklch(0.6 0.15 60);
   --topo-edge-fiber: var(--primary);
   --topo-edge-fiber-core: var(--background);
   --topo-edge-poe: var(--chart-4);
@@ -133,6 +135,7 @@
     );
 
     --topo-edge-fiber: var(--sidebar-primary);
+    --topo-edge-cascade: oklch(0.8 0.14 70);
     --topo-edge-poe: var(--chart-2);
     --topo-edge-wireless: var(--chart-1);
     --topo-edge-logical: var(--muted-foreground);
