@@ -385,6 +385,9 @@ function row1Order(node: TopologyFlowNode): number {
 }
 
 const UNZONED = '__unzoned';
+
+/** NWP-ENGINE-020: a floor's lead switch → another switch on the floor. */
+const isCascadeEdge = (edge: TopologyFlowEdge) => edge.data?.linkType === 'cascade';
 const DEVICE_ROLES = new Set(['switch', 'access_point', 'client_group']);
 
 interface BlockDraft {
@@ -404,6 +407,7 @@ function layoutBlock(
   feederAp: Map<string, string>,
   dimensions: Map<string, Size>,
   padTop: number,
+  hasCascade = false,
 ): BlockDraft {
   const L = FLOOR_LAYOUT;
   const padX = zoned ? L.zonePadX : 0;
@@ -446,11 +450,19 @@ function layoutBlock(
   let placedRows = 0;
 
   // Switches to devices: one lane per switch, with half a pitch above and below.
-  const switchToDeviceGap = Math.max(L.rowGap, L.lanePitch * (rows[0].length + 1));
+  // NWP-ENGINE-020: cascade links between the floor's switches get one more
+  // lane, the first one under the switch row.
+  const cascadeLanes = hasCascade ? 1 : 0;
+  const switchToDeviceGap = Math.max(
+    L.rowGap,
+    L.lanePitch * (rows[0].length + 1 + cascadeLanes),
+  );
 
   rows.forEach((row, rowIndex) => {
     if (row.length === 0) return;
-    if (placedRows > 0) y += rowIndex === 1 && rows[0].length > 1 ? switchToDeviceGap : L.rowGap;
+    if (placedRows > 0) {
+      y += rowIndex === 1 && (rows[0].length > 1 || hasCascade) ? switchToDeviceGap : L.rowGap;
+    }
 
     const h = rowHeight(row);
     const place = (node: TopologyFlowNode, x: number) =>
@@ -533,6 +545,11 @@ function structuredLayout(
   const blocks = new Map<string, { label: string; members: TopologyFlowNode[] }>();
   const services: TopologyFlowNode[] = [];
 
+  // NWP-ENGINE-020: lead switches with cascade links to other switches.
+  const cascadeSources = new Set(
+    sortedEdges.filter(isCascadeEdge).map((edge) => edge.source),
+  );
+
   for (const node of sortedNodes) {
     if (spine.memberColumn.has(node.id)) continue;
 
@@ -575,6 +592,7 @@ function structuredLayout(
         feederAp,
         dimensions,
         contentTop,
+        block.members.some((node) => cascadeSources.has(node.id)),
       ),
     );
 
@@ -892,11 +910,22 @@ function assignSwitchLanes(
     target: FlowNode<FlowNodeData>;
   };
   const groups = new Map<string, Link[]>();
+  // NWP-ENGINE-020: cascade links run between switches of one row, so they
+  // are kept apart from the device links and take the first lane.
+  const cascades = new Map<string, Link[]>();
   for (const edge of edges) {
     if (spine.memberColumn.has(edge.source) || spine.memberColumn.has(edge.target)) continue;
     const source = byId.get(edge.source);
     const target = byId.get(edge.target);
-    if (!source || !target || source.data.role !== 'switch' || target.data.role === 'switch') continue;
+    if (!source || !target || source.data.role !== 'switch') continue;
+
+    if (isCascadeEdge(edge) && target.data.role === 'switch') {
+      const key = zoneOf(source);
+      cascades.set(key, [...(cascades.get(key) ?? []), { edge, source, target }]);
+      continue;
+    }
+
+    if (target.data.role === 'switch') continue;
     if (target.position.y <= bottom(source)) continue;
 
     const key = zoneOf(source);
@@ -904,17 +933,38 @@ function assignSwitchLanes(
   }
 
   const lanes = new Map<string, number>();
-  for (const links of groups.values()) {
+  const zoneKeys = new Set([...groups.keys(), ...cascades.keys()]);
+  for (const key of zoneKeys) {
+    const links = groups.get(key) ?? [];
+    const cascadeLinks = cascades.get(key) ?? [];
+    const cascadeLanes = cascadeLinks.length > 0 ? 1 : 0;
+
     const sources = [...new Map(links.map(({ source }) => [source.id, source])).values()].sort(
       (a, b) => a.position.x - b.position.x || a.id.localeCompare(b.id),
     );
-    if (sources.length < 2) continue;
+    const switches = [
+      ...sources,
+      ...cascadeLinks.flatMap(({ source, target }) => [source, target]),
+    ];
+    const sourcesBottom = Math.max(...switches.map(bottom));
+    const targetsTop = links.length > 0
+      ? Math.min(...links.map(({ target }) => target.position.y))
+      : Number.NaN;
 
-    const sourcesBottom = Math.max(...sources.map(bottom));
-    const targetsTop = Math.min(...links.map(({ target }) => target.position.y));
-    if (targetsTop <= sourcesBottom) continue;
-    const pitch = (targetsTop - sourcesBottom) / (sources.length + 1);
-    const laneOf = new Map(sources.map((source, index) => [source.id, sourcesBottom + pitch * (index + 1)]));
+    if (!(targetsTop > sourcesBottom)) {
+      // No device row below: the cascade links still get their own run.
+      for (const { edge } of cascadeLinks) {
+        lanes.set(edge.id, sourcesBottom + FLOOR_LAYOUT.lanePitch);
+      }
+      continue;
+    }
+    if (sources.length < 2 && cascadeLanes === 0) continue;
+
+    const pitch = (targetsTop - sourcesBottom) / (sources.length + 1 + cascadeLanes);
+    for (const { edge } of cascadeLinks) lanes.set(edge.id, sourcesBottom + pitch);
+    const laneOf = new Map(
+      sources.map((source, index) => [source.id, sourcesBottom + pitch * (index + 1 + cascadeLanes)]),
+    );
     for (const { edge, source } of links) lanes.set(edge.id, laneOf.get(source.id)!);
   }
 
@@ -997,8 +1047,28 @@ export function layoutGraph(
   const stackedCore = spine.columns.length > 0 && hasStackedCore(spine);
   const lanes = assignSwitchLanes(nodes, sortedEdges, spine, zones);
 
+  const positioned = new Map(nodes.map((node) => [node.id, node]));
+
   // Top-row edges run horizontally between the facing sides of the columns.
   const edges: TopologyFlowEdge[] = sortedEdges.map((edge) => {
+    // NWP-ENGINE-020: a cascade link drops from the lead switch to its lane
+    // and rises into the bottom of the other switch (topology-edge.tsx).
+    if (isCascadeEdge(edge) && edge.data) {
+      const target = positioned.get(edge.target);
+      const laneY = lanes.get(edge.id);
+      if (target && laneY !== undefined) {
+        return {
+          ...edge,
+          data: {
+            ...edge.data,
+            laneY,
+            cascadeTargetBottom: target.position.y + (target.height ?? 0),
+          },
+        };
+      }
+      return edge;
+    }
+
     const sourceColumn = spine.memberColumn.get(edge.source);
     const targetColumn = spine.memberColumn.get(edge.target);
 

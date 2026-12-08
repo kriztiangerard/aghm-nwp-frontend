@@ -219,6 +219,7 @@ export const exportNodeTypes: NodeTypes = {
 export const edgeTypes: EdgeTypes = {
   wan: SmoothStepEdge,
   uplink: SmoothStepEdge,
+  cascade: SmoothStepEdge,
   poe: SmoothStepEdge,
   access: SmoothStepEdge,
   management: SmoothStepEdge,

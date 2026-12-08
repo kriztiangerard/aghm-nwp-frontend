@@ -18,6 +18,8 @@ export type TopologyRole =
 export type TopologyEdgeType =
   | 'wan'
   | 'uplink'
+  /** NWP-ENGINE-020: copper link from a floor's lead switch to another switch on that floor. */
+  | 'cascade'
   | 'poe'
   | 'access'
   | 'management';
@@ -125,7 +127,7 @@ export type TopologyFlowNode = Omit<Node<FlowNodeData>, 'position'>;
 export const TOPOLOGY_EDGE_TYPE = 'topology' as const;
 
 export interface FlowEdgeData extends Record<string, unknown> {
-  /** ENGINE-016 edge `type` as sent (wan, uplink, poe, access, management). */
+  /** ENGINE-016 edge `type` as sent (wan, uplink, cascade, poe, access, management). */
   linkType: string;
   medium?: TopologyMedium;
   /** Number of device connections carried by this logical link. */
@@ -143,6 +145,12 @@ export interface FlowEdgeData extends Record<string, unknown> {
    * when several switches feed one device row (see assignSwitchLanes).
    */
   laneY?: number;
+  /**
+   * NWP-ENGINE-020: for a cascade link (lead switch → another switch in the
+   * same row), the bottom edge (flow coordinates) of the target switch. The
+   * link drops from the lead to its lane and rises into the target's bottom.
+   */
+  cascadeTargetBottom?: number;
 }
 
 export type TopologyFlowEdge = Edge<FlowEdgeData>;

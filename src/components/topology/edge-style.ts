@@ -34,7 +34,8 @@ export const EDGE_VARIANT_STYLES: Record<EdgeVariant, EdgeVariantStyle> = {
     stroke: 'var(--topo-edge-copper)',
     strokeWidth: 1.5,
     legendLabel: 'Copper link',
-    legendDescription: 'Ethernet cable: switch uplinks and wired devices.',
+    legendDescription:
+      'Ethernet cable: switch uplinks, cascade links between the switches on a floor, and wired devices.',
   },
   fiber: {
     stroke: 'var(--topo-edge-fiber)',
@@ -82,6 +83,7 @@ export function resolveEdgeVariant(data?: FlowEdgeData): EdgeVariant {
 const LINK_TYPE_LABELS: Record<string, string> = {
   wan: 'WAN',
   uplink: 'Uplink',
+  cascade: 'Cascade',
   poe: 'PoE',
   access: 'Access',
   management: 'Management',

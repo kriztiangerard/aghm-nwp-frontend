@@ -1,10 +1,10 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { adaptEngineResult, type EngineResult } from "@/components/comparison/adapter";
 import { ComponentTable } from "@/components/comparison/componenttable";
-import type { BomLineItem } from "@/components/comparison/types";
-import BomTable from "@/components/report/BomTable";
+import type { BomLineItem, NetworkPlanData } from "@/components/comparison/types";
+import HardwareBomCards from "@/components/report/HardwareBomCards";
 import InstallationMaterialsSummary from "@/components/report/InstallationMaterialsSummary";
 import { bomToCsv } from "@/lib/report/buildBomCsv";
 import { humanizeValue } from "@/lib/report/format-assumptions";
@@ -71,15 +71,19 @@ describe("NWP-ENGINE-019 AC8: display-only firewall note", () => {
     expect(formatFirewallNote([{ category: "switch", sku: "SW-1" }])).toBeNull();
   });
 
-  it("shows one note row in the report BOM table, with no price or quantity", () => {
-    render(<BomTable bom={bom} />);
+  it("shows one note in the report hardware and BOM section, with no price or quantity", () => {
+    const plan = { bom: [], topology: null, currency: "PHP" } as unknown as NetworkPlanData;
+    render(<HardwareBomCards bom={bom} plan={plan} />);
 
-    const cell = screen.getByText(NOTE);
-    const row = cell.closest("tr") as HTMLTableRowElement;
+    const notes = screen.getAllByText((_, element) =>
+      element?.tagName === "P" && (element.textContent ?? "").startsWith(NOTE),
+    );
 
-    expect(within(row).getAllByRole("cell")).toHaveLength(1);
-    expect(row.textContent).toBe(NOTE);
-    expect(screen.getAllByText(NOTE)).toHaveLength(1);
+    expect(notes).toHaveLength(1);
+    expect(notes[0].closest("article")).toBeNull();
+    expect(notes[0].textContent).not.toMatch(/PHP|Qty/);
+    // Only the gateway's own card; the firewall is not a line.
+    expect(screen.getAllByRole("article")).toHaveLength(1);
   });
 
   it("shows the note in the comparison table", () => {

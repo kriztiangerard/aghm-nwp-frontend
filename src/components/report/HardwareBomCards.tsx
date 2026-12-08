@@ -250,7 +250,8 @@ export default function HardwareBomCards({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-muted-foreground">
-              {partial ? "Estimated total (known prices only)" : "Estimated total"}
+              {/* Same wording as the comparison page and the CSV (NWP-REPORT-003 AC3). */}
+              {partial ? "Partial total" : "Estimated total"}
             </p>
             <p className="mt-1 text-3xl font-bold tracking-tight">{formatMoney(bom.total, bom.currency)}</p>
           </div>
