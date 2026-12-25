@@ -81,35 +81,6 @@ function PhysicalSpace() {
     }
   }, [clearErrors, largeRoomsAnswer, replace, setValue])
 
-  /*
-   * If the number of floors is reduced, remove any room
-   * that refers to a floor that no longer exists.
-   */
-  useEffect(() => {
-    const numberOfFloors = Number(floorsCount)
-
-    if (!numberOfFloors || numberOfFloors < 1) {
-      return
-    }
-
-    fields.forEach((room, index) => {
-      const roomFloor = Number(
-        (room as { floor?: number | string }).floor
-      )
-
-      if (roomFloor > numberOfFloors) {
-        setValue(
-          `largeRoomDetails.${index}.floor`,
-          undefined,
-          {
-            shouldValidate: true,
-            shouldDirty: true,
-          }
-        )
-      }
-    })
-  }, [floorsCount, fields, setValue])
-
   return (
     <FieldSet>
       <FieldLegend>Physical Space</FieldLegend>
@@ -369,6 +340,7 @@ function PhysicalSpace() {
                             field.onChange(
                               Number(value)
                             )
+                            clearErrors(field.name)
                           }}
                           disabled={
                             floorOptions.length === 0

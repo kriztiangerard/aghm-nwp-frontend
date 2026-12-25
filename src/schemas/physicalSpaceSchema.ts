@@ -108,6 +108,16 @@ export const physicalSpaceSchema = z.object({
         })
       }
     }),
+  }).superRefine((value, ctx) => {
+    value.largeGroupRooms.rooms?.forEach((room, index) => {
+      if (Number(room.floor) > Number(value.numberOfFloors)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['largeGroupRooms', 'rooms', index, 'floor'],
+          message: `Floor ${room.floor} is above the number of floors entered. Choose another floor.`,
+        })
+      }
+    })
   }),
 })
 
