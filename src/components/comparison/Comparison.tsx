@@ -119,71 +119,77 @@ const ComparisonView: React.FC<ComparisonProps> = ({
   const hasAnyPlan = PLAN_TIERS.some((t) => vendorsByTier[t].length > 0);
 
   return (
-    <section className="fade-in-content w-full max-w-7xl mx-auto px-4 py-8 space-y-6">
-      {onBackToSummary && (
-        <BackButton label="Go back and edit project details" onClick={onBackToSummary} />
-      )}
+    <div className="w-full">
+      <section className="fade-in-content w-full max-w-7xl mx-auto px-4 py-8 space-y-6">
+        {onBackToSummary && (
+          <BackButton label="Go back and edit project details" onClick={onBackToSummary} />
+        )}
 
-      <div className="space-y-1.5">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-          Compare and select a plan
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Compare the Cost-Efficient and High-Performance plans.
-          Choose a brand to see its hardware and costs.
-        </p>
-      </div>
-
-      {isLoading ? (
-        <LoadingState />
-      ) : !hasAnyPlan ? (
-        <EmptyState />
-      ) : (
-        <div
-          role="radiogroup"
-          aria-label="Network plans"
-          className="grid grid-cols-1 gap-6"
-        >
-          {PLAN_TIERS.map((tier) => (
-            <PlanPanel
-              key={tier}
-              tier={tier}
-              vendor={shown[tier]}
-              defaultVendor={defaultVendors?.[tier]}
-              vendorsWithPlans={vendorsByTier[tier]}
-              plansData={plansData}
-              isSelected={selectedTier === tier}
-              onSelect={() => setSelectedTier(tier)}
-              onVendorChange={(vendor) => handleVendorChange(tier, vendor)}
-            />
-          ))}
+        <div className="space-y-1.5">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            Compare and select a plan
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Compare the Cost-Efficient and High-Performance plans.
+            Choose a brand to see its hardware and costs.
+          </p>
         </div>
-      )}
+
+        {isLoading ? (
+          <LoadingState />
+        ) : !hasAnyPlan ? (
+          <EmptyState />
+        ) : (
+          <div
+            role="radiogroup"
+            aria-label="Network plans"
+            className="grid grid-cols-1 gap-6"
+          >
+            {PLAN_TIERS.map((tier) => (
+              <PlanPanel
+                key={tier}
+                tier={tier}
+                vendor={shown[tier]}
+                defaultVendor={defaultVendors?.[tier]}
+                vendorsWithPlans={vendorsByTier[tier]}
+                plansData={plansData}
+                isSelected={selectedTier === tier}
+                onSelect={() => setSelectedTier(tier)}
+                onVendorChange={(vendor) => handleVendorChange(tier, vendor)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
 
       {!isLoading && hasAnyPlan && (
         // Sticky, not fixed: it stays at the bottom of the screen while the page
         // scrolls, and takes its own space at the end so it never hides content.
-        <div className="sticky bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 flex flex-col gap-3 rounded-xl border-2 border-primary/40 bg-background p-3 shadow-2xl sm:flex-row sm:items-center sm:justify-between sm:p-4">
-          <p aria-live="polite" className="text-sm font-medium">
-            {canContinue
-              ? `${selectedVendor}, ${selectedTier} plan selected`
-              : "Select a plan to continue."}
-          </p>
-          {/* Solid base: the disabled button is half transparent. */}
-          <div className="w-full rounded-md bg-background sm:w-auto">
-            <Button
-              type="button"
-              size="lg"
-              className="h-12! w-full px-8! text-base! font-semibold shadow-lg sm:w-auto"
-              disabled={!canContinue}
-              onClick={handleContinue}
-            >
-              Continue to final report
-            </Button>
+        // It sits outside the section so it can span the window; the inner div
+        // uses the section's width and padding to line up with the plan cards.
+        <div className="sticky bottom-0 z-40 w-full border-t border-border bg-background/75 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-2px_8px_rgb(0_0_0/0.05)] backdrop-blur-md">
+          <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p aria-live="polite" className="text-sm font-medium">
+              {canContinue
+                ? `${selectedVendor}, ${selectedTier} plan selected`
+                : "Select a plan to continue."}
+            </p>
+            {/* Solid base: the disabled button is half transparent. */}
+            <div className="w-full rounded-md bg-background sm:w-auto">
+              <Button
+                type="button"
+                size="lg"
+                className="h-12! w-full px-8! text-base! font-semibold shadow-lg sm:w-auto"
+                disabled={!canContinue}
+                onClick={handleContinue}
+              >
+                Continue to final report
+              </Button>
+            </div>
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 };
 
