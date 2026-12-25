@@ -99,6 +99,14 @@ export const physicalSpaceSchema = z.object({
           })
         )
         .optional(),
+    }).superRefine((value, ctx) => {
+      if (value.hasLargeGroupRooms === true && !value.rooms?.length) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['rooms'],
+          message: 'Add at least one large-group room, or answer No above.',
+        })
+      }
     }),
   }),
 })

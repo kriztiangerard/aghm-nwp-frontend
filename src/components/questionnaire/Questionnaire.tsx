@@ -266,6 +266,12 @@ function Questionnaire() {
     }
   }
 
+  // The summary has no fields to show errors on. A restored draft can still hold
+  // an invalid large-room answer, so send the user back to that step.
+  const onInvalid = (errors: typeof form.formState.errors) => {
+    if (errors.physicalSpace) setCurrentStep(1)
+  }
+
   // NWP-COMPARE-002: store the generated plans in memory (no storage, no router
   // state), drop any previous selection, then go to the comparison page.
   const handleLoaderComplete = () => {
@@ -446,7 +452,7 @@ function Questionnaire() {
                   <Button
                     key="generate"
                     type="button"
-                    onClick={form.handleSubmit(onSubmit)}
+                    onClick={form.handleSubmit(onSubmit, onInvalid)}
                     disabled={isSubmitting || isGenerating}
                   >
                     {isSubmitting || isGenerating

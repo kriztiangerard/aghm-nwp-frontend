@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form'
 
 import { QUESTIONNAIRE_LIMITS } from '@/lib/questionnaireLimits'
@@ -25,7 +25,7 @@ import {
 } from '@/lib/numberInput'
 
 function PhysicalSpace() {
-  const { control, watch, setValue, clearErrors } = useFormContext()
+  const { control, watch, setValue, clearErrors, formState } = useFormContext()
 
   const largeRoomsAnswer = watch('physicalSpace.largeGroupRooms.hasLargeGroupRooms')
   const isLargeRoomsSelected = largeRoomsAnswer === true
@@ -35,6 +35,26 @@ function PhysicalSpace() {
     control,
     name: 'physicalSpace.largeGroupRooms.rooms' as any,
   })
+
+  // An error on the list as a whole (no rooms yet). With a field array it can sit
+  // on `rooms` itself or on `rooms.root`.
+  const roomsError = (
+    formState.errors as {
+      physicalSpace?: {
+        largeGroupRooms?: {
+          rooms?: { message?: string; root?: { message?: string } }
+        }
+      }
+    }
+  ).physicalSpace?.largeGroupRooms?.rooms
+  const roomsMessage: string | undefined =
+    roomsError?.root?.message ?? roomsError?.message
+
+  // There is no input to focus while the list is empty, so focus "Add room".
+  const addRoomRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (roomsMessage) addRoomRef.current?.focus()
+  }, [roomsMessage])
 
   const floorOptions = Array.from(
     {
@@ -471,15 +491,22 @@ function PhysicalSpace() {
               ))}
 
               {/* ADD ROOM */}
+              {roomsMessage && (
+                <FieldError errors={[{ message: roomsMessage }]} />
+              )}
+
               <Button
+                ref={addRoomRef}
                 type="button"
                 variant="outline"
-                onClick={() =>
+                aria-invalid={Boolean(roomsMessage)}
+                onClick={() => {
+                  clearErrors('physicalSpace.largeGroupRooms.rooms')
                   append({
                     floor: undefined,
                     capacity: undefined,
                   })
-                }
+                }}
               >
                 Add room
               </Button>
