@@ -161,13 +161,20 @@ const ComparisonView: React.FC<ComparisonProps> = ({
       )}
 
       {!isLoading && hasAnyPlan && (
-        <div className="flex justify-end">
+        // Sticky, not fixed: it stays at the bottom of the screen while the page
+        // scrolls, and takes its own space at the end so it never hides content.
+        <div className="sticky bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 flex flex-col gap-3 rounded-xl border-2 border-primary/40 bg-background p-3 shadow-2xl sm:flex-row sm:items-center sm:justify-between sm:p-4">
+          <p aria-live="polite" className="text-sm font-medium">
+            {canContinue
+              ? `${selectedVendor}, ${selectedTier} plan selected`
+              : "Select a plan to continue."}
+          </p>
           {/* Solid base: the disabled button is half transparent. */}
           <div className="w-full rounded-md bg-background sm:w-auto">
             <Button
               type="button"
               size="lg"
-              className="h-12! w-full px-8! text-base! font-semibold sm:w-auto"
+              className="h-12! w-full px-8! text-base! font-semibold shadow-lg sm:w-auto"
               disabled={!canContinue}
               onClick={handleContinue}
             >
