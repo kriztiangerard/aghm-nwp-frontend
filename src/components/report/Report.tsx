@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { Download, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/ui/back-button";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -225,6 +226,7 @@ const handleCsvDownload = () => {
   };
 
   return (
+    <div className="w-full">
     <main className="mx-auto w-full max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <BackButton label="Back to plan comparison" onClick={() => navigate(returnTo)} />
 
@@ -344,32 +346,6 @@ const handleCsvDownload = () => {
 
       <PlanningNotes notes={report.planningNotes} />
 
-      <section className="space-y-4">
-        <div className="flex flex-wrap gap-3 print:hidden">
-          <Button
-            type="button"
-            onClick={handlePdfPreview}
-            disabled={isPdfGenerating}
-            aria-busy={isPdfGenerating}
-            className="h-auto rounded-md bg-[#8200DA] px-4 py-2 text-sm font-medium text-white hover:bg-[#7000BC]"
-          >
-            {isPdfGenerating ? "Generating PDF..." : "View PDF"}
-          </Button>
-
-          <button
-            type="button"
-            onClick={handleCsvPreview}
-            className="rounded-md border bg-background px-4 py-2 text-sm font-medium hover:bg-muted"
-          >
-            Download BOM (CSV)
-          </button>
-        </div>
-      </section>
-      {pdfError && (
-        <p role="alert" className="text-sm text-destructive print:hidden">
-          {pdfError}
-        </p>
-      )}
       {isCsvPreviewOpen && (
   <div
     className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 print:hidden"
@@ -503,5 +479,53 @@ const handleCsvDownload = () => {
   </div>
 )}
     </main>
+
+      {/* The same bar as the comparison page. The inner div uses main's width
+          and padding so it lines up with the report cards. */}
+      <div className="sticky bottom-0 z-40 w-full border-t border-border bg-background/75 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-2px_8px_rgb(0_0_0/0.05)] backdrop-blur-md print:hidden">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div className="min-w-0 text-sm">
+            <p className="font-medium">
+              {report.selectedVendor},{" "}
+              {backendPlanType === "CE" ? "Cost-Efficient" : "High-Performance"} plan
+            </p>
+            <p className="text-muted-foreground">
+              {backendPlan.bom.totalIsPartial ? "Partial total: " : "Estimated total: "}
+              {formatMoney(backendPlan.bom.total, backendPlan.bom.currency)}
+            </p>
+            {pdfError && (
+              <p role="alert" className="text-destructive">
+                {pdfError}
+              </p>
+            )}
+          </div>
+
+          <div className="grid shrink-0 grid-cols-[auto_1fr] gap-3 sm:grid-cols-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleCsvPreview}
+              className="h-12! bg-background! px-3! text-sm! font-semibold sm:px-6!"
+            >
+              <Download aria-hidden="true" className="max-sm:hidden" />
+              Download BOM (CSV)
+            </Button>
+            {/* Solid base: the disabled button is half transparent. */}
+            <div className="rounded-md bg-background">
+              <Button
+                type="button"
+                onClick={handlePdfPreview}
+                disabled={isPdfGenerating}
+                aria-busy={isPdfGenerating}
+                className="h-12! w-full px-3! text-sm! font-semibold sm:px-6!"
+              >
+                <FileText aria-hidden="true" className="max-sm:hidden" />
+                {isPdfGenerating ? "Generating PDF..." : "View PDF"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
