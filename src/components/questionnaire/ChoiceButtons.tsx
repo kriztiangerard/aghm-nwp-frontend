@@ -34,13 +34,13 @@ export default function ChoiceButtons({
       aria-describedby={describedBy}
       aria-invalid={invalid}
       aria-required
-      // Buttons share the row on touch screens and are compact on desktop.
+      // The buttons share the row equally.
       className="flex gap-2"
     >
       {options.map((option, index) => (
         <label
           key={option.value}
-          className={`relative flex min-h-11 flex-1 whitespace-nowrap lg:flex-none cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-center text-sm font-medium lg:min-h-7 lg:min-w-20 lg:gap-1 lg:px-2 lg:py-1 lg:text-xs transition-colors hover:bg-muted has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
+          className={`relative flex min-h-11 flex-1 whitespace-nowrap cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-center text-sm font-medium transition-colors hover:bg-muted has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
             invalid ? 'border-destructive' : 'border-input'
           }`}
         >
@@ -54,7 +54,7 @@ export default function ChoiceButtons({
             onBlur={onBlur}
             className="peer sr-only"
           />
-          <Check aria-hidden="true" className="hidden size-4 shrink-0 peer-checked:block lg:size-3.5" />
+          <Check aria-hidden="true" className="hidden size-4 shrink-0 peer-checked:block" />
           {option.label}
         </label>
       ))}
