@@ -14,7 +14,7 @@ type ChoiceButtonsProps = {
   invalid?: boolean
 }
 
-// A two-answer question shown as buttons. These are native radio inputs, so screen
+// A yes/no or yes/no/not sure question shown as buttons. These are native radio inputs, so screen
 // readers and the arrow keys treat them as one "pick one" group.
 export default function ChoiceButtons({
   name,
@@ -34,12 +34,13 @@ export default function ChoiceButtons({
       aria-describedby={describedBy}
       aria-invalid={invalid}
       aria-required
-      className="grid grid-cols-2 gap-2"
+      // Buttons share the row on touch screens and are compact on desktop.
+      className="flex gap-2"
     >
       {options.map((option, index) => (
         <label
           key={option.value}
-          className={`relative flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-center text-sm font-medium transition-colors hover:bg-muted has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
+          className={`relative flex min-h-11 flex-1 whitespace-nowrap lg:flex-none cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 py-2 text-center text-sm font-medium lg:min-h-7 lg:min-w-20 lg:gap-1 lg:px-2 lg:py-1 lg:text-xs transition-colors hover:bg-muted has-[:checked]:border-primary has-[:checked]:bg-primary/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
             invalid ? 'border-destructive' : 'border-input'
           }`}
         >
@@ -53,7 +54,7 @@ export default function ChoiceButtons({
             onBlur={onBlur}
             className="peer sr-only"
           />
-          <Check aria-hidden="true" className="hidden size-4 shrink-0 peer-checked:block" />
+          <Check aria-hidden="true" className="hidden size-4 shrink-0 peer-checked:block lg:size-3.5" />
           {option.label}
         </label>
       ))}

@@ -109,26 +109,17 @@ function NetworkSetupPreferences() {
           control={control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name} required>Will this network handle sensitive data?</FieldLabel>
-              <Select
+              <FieldLabel id={`${field.name}-label`} required>Will this network handle sensitive data?</FieldLabel>
+              <ChoiceButtons
+                name={field.name}
+                labelledBy={`${field.name}-label`}
+                options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'not_sure', label: 'Not sure' }]}
                 value={field.value ?? ''}
-                onValueChange={field.onChange}
-              >
-                <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
-                  {field.value ? (
-                    <span className="flex-1 text-left">
-                      {field.value === 'no' ? 'No' : field.value === 'yes' ? 'Yes' : 'Not sure'}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Select an answer</span>
-                  )}
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="yes">Yes</SelectItem>
-                  <SelectItem value="no">No</SelectItem>
-                  <SelectItem value="not_sure">Not sure</SelectItem>
-                </SelectContent>
-              </Select>
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+                invalid={fieldState.invalid}
+              />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
