@@ -354,7 +354,7 @@ function Questionnaire() {
           duration={ENGINE_STEP_DURATION_MS}
           loop={false}
         />
-      <main className="fade-in min-h-screen bg-muted/30 px-4 py-8 sm:px-8 sm:py-12">
+      <main className="fade-in min-h-screen bg-muted/30 px-4 py-8 max-lg:pb-28 sm:px-8 sm:py-12">
         <div className={`mx-auto grid w-full max-w-6xl grid-cols-1 items-start gap-8 ${mainGridClass}`}>
           {showSummaryPanel && <SummaryPanel sectionKey={currentSectionKey} />}
 
@@ -405,7 +405,12 @@ function Questionnaire() {
                   </div>
                 )}
 
-                <section aria-labelledby="current-section-title">
+                <section
+                  aria-labelledby="current-section-title"
+                  // More room between questions than inside one, and keep a focused
+                  // field clear of the bottom bar on small screens.
+                  className="[&_[data-slot=field-group]]:gap-8 max-lg:[&_input]:scroll-mb-28 max-lg:[&_button]:scroll-mb-28"
+                >
                   <h2
                     id="current-section-title"
                     ref={sectionHeadingRef}
@@ -423,9 +428,10 @@ function Questionnaire() {
               </CardContent>
             </ScrollArea>
 
-              <Separator />
+              <Separator className="max-lg:hidden" />
 
-              <CardContent className="flex shrink-0 justify-between gap-4 py-5">
+              {/* Below the lg breakpoint this is a bar fixed to the bottom of the screen. */}
+              <CardContent className="flex shrink-0 justify-between gap-4 py-5 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t max-lg:border-border max-lg:bg-background/75 max-lg:px-8 max-lg:pt-3 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] max-lg:shadow-[0_-2px_8px_rgb(0_0_0/0.05)] max-lg:backdrop-blur-md sm:max-lg:px-12 max-lg:[&>button]:h-11 max-lg:[&>button]:min-w-28">
                 <Button
                   type="button"
                   variant="outline"

@@ -11,17 +11,13 @@ import {
   FieldDescription,
   FieldError,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
 } from '@/components/ui/form-ui'
-import { formatSelectLabel } from '@/lib/formatters'
 import {
   handleWholeNumberChange,
   handleWholeNumberPaste,
   preventWholeNumberKeys,
 } from '@/lib/numberInput'
+import ChoiceButtons from './ChoiceButtons'
 
 export default function Devices() {
   const { control, setValue, clearErrors } = useFormContext()
@@ -162,28 +158,21 @@ export default function Devices() {
           control={control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name} required>Will you use internet-based desk phones (VoIP) instead of, or alongside, a traditional phone line?</FieldLabel>
-              <FieldDescription>
+              <FieldLabel id={`${field.name}-label`} required>Will you use internet-based desk phones (VoIP) instead of, or alongside, a traditional phone line?</FieldLabel>
+              <FieldDescription id={`${field.name}-description`}>
                 This includes desk phones and other office phones that connect over the internet.
               </FieldDescription>
-              <Select
+              <ChoiceButtons
+                name={field.name}
+                labelledBy={`${field.name}-label`}
+                describedBy={`${field.name}-description`}
+                options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]}
                 value={field.value === undefined ? '' : field.value ? 'yes' : 'no'}
-                onValueChange={(val) => field.onChange(val === 'yes')}
-              >
-                <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
-                  {field.value !== undefined ? (
-                    <span className="flex-1 text-left">
-                      {formatSelectLabel(field.value)}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Select an answer</span>
-                  )}
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="yes">Yes</SelectItem>
-                  <SelectItem value="no">No</SelectItem>
-                </SelectContent>
-              </Select>
+                onChange={(val) => field.onChange(val === 'yes')}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+                invalid={fieldState.invalid}
+              />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
@@ -237,28 +226,21 @@ export default function Devices() {
           control={control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name} required>Will you have security cameras connected to this network (IP cameras)?</FieldLabel>
-              <FieldDescription>
+              <FieldLabel id={`${field.name}-label`} required>Will you have security cameras connected to this network (IP cameras)?</FieldLabel>
+              <FieldDescription id={`${field.name}-description`}>
                 This includes security or monitoring cameras connected to your network.
               </FieldDescription>
-              <Select
+              <ChoiceButtons
+                name={field.name}
+                labelledBy={`${field.name}-label`}
+                describedBy={`${field.name}-description`}
+                options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]}
                 value={field.value === undefined ? '' : field.value ? 'yes' : 'no'}
-                onValueChange={(val) => field.onChange(val === 'yes')}
-              >
-                <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
-                  {field.value !== undefined ? (
-                    <span className="flex-1 text-left">
-                      {formatSelectLabel(field.value)}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Select an answer</span>
-                  )}
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="yes">Yes</SelectItem>
-                  <SelectItem value="no">No</SelectItem>
-                </SelectContent>
-              </Select>
+                onChange={(val) => field.onChange(val === 'yes')}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+                invalid={fieldState.invalid}
+              />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
@@ -312,30 +294,23 @@ export default function Devices() {
           control={control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name} required>
+              <FieldLabel id={`${field.name}-label`} required>
                 Any other network-connected devices?
               </FieldLabel>
-              <FieldDescription>
+              <FieldDescription id={`${field.name}-description`}>
                 Examples include door access control, point-of-sale systems, printers, or smart building sensors.
               </FieldDescription>
-              <Select
+              <ChoiceButtons
+                name={field.name}
+                labelledBy={`${field.name}-label`}
+                describedBy={`${field.name}-description`}
+                options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]}
                 value={field.value === undefined ? '' : field.value ? 'yes' : 'no'}
-                onValueChange={(val) => field.onChange(val === 'yes')}
-              >
-                <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
-                  {field.value !== undefined ? (
-                    <span className="flex-1 text-left">
-                      {formatSelectLabel(field.value)}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Select an answer</span>
-                  )}
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="yes">Yes</SelectItem>
-                  <SelectItem value="no">No</SelectItem>
-                </SelectContent>
-              </Select>
+                onChange={(val) => field.onChange(val === 'yes')}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+                invalid={fieldState.invalid}
+              />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}

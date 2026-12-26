@@ -1,4 +1,5 @@
-import { FileText } from 'lucide-react'
+import { useState } from 'react'
+import { ChevronDown, FileText } from 'lucide-react'
 import { useFormContext } from 'react-hook-form'
 
 import { Badge } from '@/components/ui/badge'
@@ -14,6 +15,8 @@ function SummaryPanel({ sectionKey }: SummaryPanelProps) {
   const { watch } = useFormContext()
   const formData = watch()
   const sections = getSummarySections(formData, sectionKey)
+  // Only used below the lg breakpoint; on large screens the summary is always open.
+  const [isOpen, setIsOpen] = useState(false)
 
   return (
     <aside
@@ -21,8 +24,8 @@ function SummaryPanel({ sectionKey }: SummaryPanelProps) {
       className="min-w-0 lg:sticky lg:top-8"
     >
       {/* Same Card as the questionnaire beside it; matches its height on large screens. */}
-      <Card className="max-h-[calc(100dvh-6rem)] min-h-[18rem] gap-0 lg:h-[calc(100dvh-6rem)] lg:min-h-[36rem]">
-        <CardHeader className="shrink-0 pb-(--card-spacing)">
+      <Card className="max-h-[calc(100dvh-6rem)] gap-0 lg:h-[calc(100dvh-6rem)] lg:min-h-[36rem]">
+        <CardHeader className={`shrink-0 ${isOpen ? 'pb-(--card-spacing)' : 'lg:pb-(--card-spacing)'}`}>
           <div className="flex items-center gap-3">
             <div className="rounded-md bg-primary/10 p-2 text-primary-text">
               <FileText className="h-4 w-4" />
@@ -30,13 +33,25 @@ function SummaryPanel({ sectionKey }: SummaryPanelProps) {
             <h2 id="section-summary-title" className="text-lg font-bold tracking-tight">
               Section Summary
             </h2>
+            <button
+              type="button"
+              className="ml-auto flex min-h-9 items-center gap-1 rounded-md px-2 text-sm font-medium text-primary-text focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+              aria-expanded={isOpen}
+              aria-controls="section-summary-content"
+              onClick={() => setIsOpen((open) => !open)}
+            >
+              {isOpen ? 'Hide' : 'Show'}
+              <span className="sr-only"> section summary</span>
+              <ChevronDown aria-hidden="true" className={`size-4 ${isOpen ? 'rotate-180' : ''}`} />
+            </button>
           </div>
         </CardHeader>
 
-        <Separator />
+        <Separator className={isOpen ? '' : 'max-lg:hidden'} />
 
         <CardContent
-          className="min-h-0 flex-1 space-y-5 overflow-y-auto pt-(--card-spacing)"
+          id="section-summary-content"
+          className={`min-h-0 flex-1 space-y-5 overflow-y-auto pt-(--card-spacing) ${isOpen ? '' : 'max-lg:hidden'}`}
           aria-live="polite"
           aria-atomic="false"
         >

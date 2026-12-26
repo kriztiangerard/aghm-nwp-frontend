@@ -98,34 +98,41 @@ function InternetConnection() {
                 router settings. Not sure? Skip this and we will estimate it safely.
               </FieldDescription>
 
-              <Input
-                {...field}
-                value={value ?? ''}
-                id={field.name}
-                type="number"
-                inputMode="numeric"
-                min={QUESTIONNAIRE_LIMITS.internet.currentSpeedMbps.min}
-                max={QUESTIONNAIRE_LIMITS.internet.currentSpeedMbps.max}
-                step="1"
-                placeholder="Enter a number in Mbps"
-                aria-invalid={fieldState.invalid}
-                onKeyDown={preventWholeNumberKeys}
-                onPaste={(event) => {
-                  handleWholeNumberPaste(
-                    event,
-                    QUESTIONNAIRE_LIMITS.internet.currentSpeedMbps.min,
-                    QUESTIONNAIRE_LIMITS.internet.currentSpeedMbps.max,
-                  )
-                }}
-                onChange={(event) => {
-                  handleWholeNumberChange(
-                    event.target.value,
-                    onChange,
-                    QUESTIONNAIRE_LIMITS.internet.currentSpeedMbps.min,
-                    QUESTIONNAIRE_LIMITS.internet.currentSpeedMbps.max,
-                  )
-                }}
-              />
+              <div className="relative">
+                <Input
+                  {...field}
+                  value={value ?? ''}
+                  id={field.name}
+                  type="number"
+                  inputMode="numeric"
+                  min={QUESTIONNAIRE_LIMITS.internet.currentSpeedMbps.min}
+                  max={QUESTIONNAIRE_LIMITS.internet.currentSpeedMbps.max}
+                  step="1"
+                  placeholder="Enter a number in Mbps"
+                  className="pr-14 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                  aria-invalid={fieldState.invalid}
+                  onKeyDown={preventWholeNumberKeys}
+                  onPaste={(event) => {
+                    handleWholeNumberPaste(
+                      event,
+                      QUESTIONNAIRE_LIMITS.internet.currentSpeedMbps.min,
+                      QUESTIONNAIRE_LIMITS.internet.currentSpeedMbps.max,
+                    )
+                  }}
+                  onChange={(event) => {
+                    handleWholeNumberChange(
+                      event.target.value,
+                      onChange,
+                      QUESTIONNAIRE_LIMITS.internet.currentSpeedMbps.min,
+                      QUESTIONNAIRE_LIMITS.internet.currentSpeedMbps.max,
+                    )
+                  }}
+                />
+                {/* The label already names the unit, so screen readers skip this copy. */}
+                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground">
+                  Mbps
+                </span>
+              </div>
 
               {fieldState.invalid && (
                 <FieldError errors={[fieldState.error]} />

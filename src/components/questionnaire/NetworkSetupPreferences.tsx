@@ -16,7 +16,31 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@/components/ui/form-ui'
-import { Checkbox } from '@/components/ui/checkbox'
+import UsageTile from './UsageTile'
+import ChoiceButtons from './ChoiceButtons'
+import {
+  Briefcase,
+  Cctv,
+  CirclePlay,
+  Cloud,
+  CreditCard,
+  Globe,
+  Phone,
+  Plus,
+  Video,
+  type LucideIcon,
+} from 'lucide-react'
+
+const APPLICATION_ICONS: Record<string, LucideIcon> = {
+  videoConferencing: Video,
+  voipCalls: Phone,
+  posPayment: CreditCard,
+  cloudStorage: Cloud,
+  businessSoftware: Briefcase,
+  videoStreaming: CirclePlay,
+  securityCameraViewing: Cctv,
+  basicBrowsingEmail: Globe,
+}
 
 function NetworkSetupPreferences() {
   const { control, clearErrors, setValue } = useFormContext()
@@ -63,25 +87,17 @@ function NetworkSetupPreferences() {
           control={control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name} required>Do you need Guest Wi-Fi?</FieldLabel>
-              <Select
+              <FieldLabel id={`${field.name}-label`} required>Do you need Guest Wi-Fi?</FieldLabel>
+              <ChoiceButtons
+                name={field.name}
+                labelledBy={`${field.name}-label`}
+                options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]}
                 value={field.value === undefined ? '' : field.value ? 'yes' : 'no'}
-                onValueChange={(val) => field.onChange(val === 'yes')}
-              >
-                <SelectTrigger id={field.name} aria-invalid={fieldState.invalid}>
-                  {field.value !== undefined ? (
-                    <span className="flex-1 text-left">
-                      {field.value ? 'Yes' : 'No'}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Select an answer</span>
-                  )}
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="yes">Yes</SelectItem>
-                  <SelectItem value="no">No</SelectItem>
-                </SelectContent>
-              </Select>
+                onChange={(val) => field.onChange(val === 'yes')}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+                invalid={fieldState.invalid}
+              />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
@@ -120,48 +136,46 @@ function NetworkSetupPreferences() {
 
         {/* Application Checkboxes */}
         <Field>
-          <FieldLabel>Which of these will your team regularly use on this network?</FieldLabel>
-          <FieldGroup data-slot="checkbox-group">
+          <FieldLabel id="applications-label">Which of these will your team regularly use on this network?</FieldLabel>
+          <div role="group" aria-labelledby="applications-label" className="grid grid-cols-2 gap-2">
             {applicationList.map(({ name, label }) => (
               <Controller
                 key={name}
                 name={name}
                 control={control}
                 render={({ field }) => (
-                  <Field orientation="horizontal">
-                    <Checkbox
-                      id={name}
-                      checked={!!field.value}
-                      onCheckedChange={(checked) => field.onChange(!!checked)}
-                    />
-                    <FieldLabel htmlFor={name}>{label}</FieldLabel>
-                  </Field>
+                  <UsageTile
+                    id={name}
+                    label={label}
+                    icon={APPLICATION_ICONS[name.split('.').pop() as string]}
+                    checked={!!field.value}
+                    onChange={field.onChange}
+                    inputRef={field.ref}
+                  />
                 )}
               />
             ))}
-          </FieldGroup>
-        </Field>
 
-        {/* Other Network Usage Toggle */}
-        <Controller
-          name="preferences.applications.otherEnabled"
-          control={control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <div className="flex items-start gap-3">
-                <Checkbox
-                  id={field.name}
-                  checked={!!field.value}
-                  onCheckedChange={(checked) => field.onChange(Boolean(checked))}
-                />
-                <div className="space-y-1">
-                  <FieldLabel htmlFor={field.name}>Other network usage</FieldLabel>
+            {/* Other Network Usage Toggle */}
+            <Controller
+              name="preferences.applications.otherEnabled"
+              control={control}
+              render={({ field, fieldState }) => (
+                <div className="col-span-2 space-y-1">
+                  <UsageTile
+                    id={field.name}
+                    label="Other network usage"
+                    icon={Plus}
+                    checked={!!field.value}
+                    onChange={field.onChange}
+                    inputRef={field.ref}
+                  />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
                 </div>
-              </div>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
+              )}
+            />
+          </div>
+        </Field>
 
         {otherUsageEnabled && (
           <Controller

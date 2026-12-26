@@ -23,6 +23,7 @@ import {
   handleWholeNumberPaste,
   preventWholeNumberKeys,
 } from '@/lib/numberInput'
+import ChoiceButtons from './ChoiceButtons'
 
 function PhysicalSpace() {
   const { control, watch, setValue, clearErrors, formState } = useFormContext()
@@ -155,34 +156,41 @@ function PhysicalSpace() {
                 the room count below.
               </FieldDescription>
 
-              <Input
-                {...field}
-                value={value ?? ''}
-                id={field.name}
-                type="number"
-                inputMode="numeric"
-                min={QUESTIONNAIRE_LIMITS.physicalSpace.floorAreaPerFloor.min}
-                max={QUESTIONNAIRE_LIMITS.physicalSpace.floorAreaPerFloor.max}
-                step="1"
-                placeholder="Enter area in square meters"
-                aria-invalid={fieldState.invalid}
-                onKeyDown={preventWholeNumberKeys}
-                onPaste={(e) => {
-                  handleWholeNumberPaste(
-                    e,
-                    QUESTIONNAIRE_LIMITS.physicalSpace.floorAreaPerFloor.min,
-                    QUESTIONNAIRE_LIMITS.physicalSpace.floorAreaPerFloor.max,
-                  )
-                }}
-                onChange={(e) => {
-                  handleWholeNumberChange(
-                    e.target.value,
-                    onChange,
-                    QUESTIONNAIRE_LIMITS.physicalSpace.floorAreaPerFloor.min,
-                    QUESTIONNAIRE_LIMITS.physicalSpace.floorAreaPerFloor.max,
-                  )
-                }}
-              />
+              <div className="relative">
+                <Input
+                  {...field}
+                  value={value ?? ''}
+                  id={field.name}
+                  type="number"
+                  inputMode="numeric"
+                  min={QUESTIONNAIRE_LIMITS.physicalSpace.floorAreaPerFloor.min}
+                  max={QUESTIONNAIRE_LIMITS.physicalSpace.floorAreaPerFloor.max}
+                  step="1"
+                  placeholder="Enter area in square meters"
+                  className="pr-14 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                  aria-invalid={fieldState.invalid}
+                  onKeyDown={preventWholeNumberKeys}
+                  onPaste={(e) => {
+                    handleWholeNumberPaste(
+                      e,
+                      QUESTIONNAIRE_LIMITS.physicalSpace.floorAreaPerFloor.min,
+                      QUESTIONNAIRE_LIMITS.physicalSpace.floorAreaPerFloor.max,
+                    )
+                  }}
+                  onChange={(e) => {
+                    handleWholeNumberChange(
+                      e.target.value,
+                      onChange,
+                      QUESTIONNAIRE_LIMITS.physicalSpace.floorAreaPerFloor.min,
+                      QUESTIONNAIRE_LIMITS.physicalSpace.floorAreaPerFloor.max,
+                    )
+                  }}
+                />
+                {/* The label already names the unit, so screen readers skip this copy. */}
+                <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground">
+                  m²
+                </span>
+              </div>
 
               {fieldState.invalid && (
                 <FieldError
@@ -253,41 +261,25 @@ function PhysicalSpace() {
           control={control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name} required>
+              <FieldLabel id={`${field.name}-label`} required>
                 Are there any rooms where large groups of people will congregate?
               </FieldLabel>
 
-              <FieldDescription>
+              <FieldDescription id={`${field.name}-description`}>
                 Think of large meeting rooms, training rooms, or event spaces.
               </FieldDescription>
 
-              <Select
+              <ChoiceButtons
+                name={field.name}
+                labelledBy={`${field.name}-label`}
+                describedBy={`${field.name}-description`}
+                options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]}
                 value={field.value === undefined ? '' : field.value ? 'yes' : 'no'}
-                onValueChange={(value) => field.onChange(value === 'yes')}
-              >
-                <SelectTrigger
-                  id={field.name}
-                  aria-invalid={fieldState.invalid}
-                >
-                  {field.value !== undefined ? (
-                    <span className="flex-1 text-left">
-                      {field.value ? 'Yes' : 'No'}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Select an answer</span>
-                  )}
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectItem value="yes">
-                    Yes
-                  </SelectItem>
-
-                  <SelectItem value="no">
-                    No
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+                onChange={(value) => field.onChange(value === 'yes')}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+                invalid={fieldState.invalid}
+              />
 
               {fieldState.invalid && (
                 <FieldError
