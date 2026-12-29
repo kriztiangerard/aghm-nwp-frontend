@@ -13,6 +13,7 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@/components/ui/form-ui'
+import ChoiceButtons from './ChoiceButtons'
 
 function BudgetBusinessContext() {
   const { control, watch, setValue, clearErrors } = useFormContext()
@@ -46,17 +47,7 @@ function BudgetBusinessContext() {
     in_house: 'In-house IT',
   }
 
-  const electricityLabels: Record<string, string> = {
-    stable: 'Stable',
-    frequent_outages: 'Frequent brownouts/outages',
-  }
-
-  const growthLabels: Record<string, string> = {
-    no: 'No',
-    yes: 'Yes',
-  }
-
-  const headcountLabels: Record<string, string> = {
+      const headcountLabels: Record<string, string> = {
     '0_10': '0–10%',
     '11_30': '11–30%',
     '31_plus': '31%+',
@@ -142,20 +133,17 @@ function BudgetBusinessContext() {
 
             return (
               <Field data-invalid={showError}>
-                <FieldLabel htmlFor={field.name} required>How reliable is the electricity at this location?</FieldLabel>
-                <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                  <SelectTrigger id={field.name} aria-invalid={showError}>
-                    {field.value ? (
-                      <span className="flex-1 text-left">{electricityLabels[field.value]}</span>
-                    ) : (
-                      <span className="text-muted-foreground">Select an option</span>
-                    )}
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="stable">Stable</SelectItem>
-                    <SelectItem value="frequent_outages">Frequent brownouts/outages</SelectItem>
-                  </SelectContent>
-                </Select>
+                <FieldLabel id={`${field.name}-label`} required>How reliable is the electricity at this location?</FieldLabel>
+                <ChoiceButtons
+                  name={field.name}
+                  labelledBy={`${field.name}-label`}
+                  options={[{ value: 'stable', label: 'Stable' }, { value: 'frequent_outages', label: 'Frequent brownouts/outages' }]}
+                  value={field.value ?? ''}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  inputRef={field.ref}
+                  invalid={showError}
+                />
                 {showError && <FieldError errors={[fieldState.error]} />}
               </Field>
             )
@@ -170,25 +158,19 @@ function BudgetBusinessContext() {
 
             return (
               <Field data-invalid={showError}>
-                <FieldLabel htmlFor={field.name} required>
+                <FieldLabel id={`${field.name}-label`} required>
                   Do you expect business growth in the next 1–2 years?
                 </FieldLabel>
-                <Select
+                <ChoiceButtons
+                  name={field.name}
+                  labelledBy={`${field.name}-label`}
+                  options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]}
                   value={field.value === undefined ? '' : field.value ? 'yes' : 'no'}
-                  onValueChange={(val) => field.onChange(val === 'yes')}
-                >
-                  <SelectTrigger id={field.name} aria-invalid={showError}>
-                    {field.value !== undefined ? (
-                      <span className="flex-1 text-left">{growthLabels[field.value ? 'yes' : 'no']}</span>
-                    ) : (
-                      <span className="text-muted-foreground">Select an option</span>
-                    )}
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="yes">Yes</SelectItem>
-                    <SelectItem value="no">No</SelectItem>
-                  </SelectContent>
-                </Select>
+                  onChange={(val) => field.onChange(val === 'yes')}
+                  onBlur={field.onBlur}
+                  inputRef={field.ref}
+                  invalid={showError}
+                />
                 {showError && <FieldError errors={[fieldState.error]} />}
               </Field>
             )

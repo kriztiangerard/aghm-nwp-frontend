@@ -15,6 +15,7 @@ import {
   SelectItem,
   SelectTrigger,
 } from '@/components/ui/form-ui'
+import ChoiceButtons from './ChoiceButtons'
 import { formatSelectLabel } from '@/lib/formatters'
 
 function ExistingEnvironment() {
@@ -96,42 +97,25 @@ function ExistingEnvironment() {
           control={control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name} required>
+              <FieldLabel id={`${field.name}-label`} required>
                 Is there existing network equipment on site?
               </FieldLabel>
 
-              <FieldDescription>
+              <FieldDescription id={`${field.name}-description`}>
                 This includes routers, switches, and Wi-Fi access points already in use.
               </FieldDescription>
 
-              <Select
+              <ChoiceButtons
+                name={field.name}
+                labelledBy={`${field.name}-label`}
+                describedBy={`${field.name}-description`}
+                options={[{ value: 'yes', label: 'Yes' }, { value: 'none', label: 'No' }, { value: 'not_sure', label: 'Not sure' }]}
                 value={field.value ?? ''}
-                onValueChange={(value) => {
-                  field.onChange(value)
-                }}
-              >
-                <SelectTrigger
-                  id={field.name}
-                  aria-invalid={fieldState.invalid}
-                  className="text-sm"
-                >
-                  {field.value ? (
-                    <span className="flex-1 text-left text-sm leading-normal">
-                      {formatSelectLabel(field.value)}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground text-sm leading-normal">
-                      Select an answer
-                    </span>
-                  )}
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectItem value="yes">Yes</SelectItem>
-                  <SelectItem value="none">No</SelectItem>
-                  <SelectItem value="not_sure">Not sure</SelectItem>
-                </SelectContent>
-              </Select>
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+                invalid={fieldState.invalid}
+              />
 
               {fieldState.invalid && (
                 <FieldError errors={[fieldState.error]} />

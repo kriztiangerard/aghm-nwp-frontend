@@ -10,15 +10,12 @@ import {
   FieldDescription,
   FieldError,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
 } from '@/components/ui/form-ui'
 import {
   clampWholeNumberInput,
   preventWholeNumberKeys,
 } from '@/lib/numberInput'
+import ChoiceButtons from './ChoiceButtons'
 
 function ProjectBasics() {
   const { control } = useFormContext()
@@ -156,35 +153,25 @@ function ProjectBasics() {
           control={control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name} required>
+              <FieldLabel id={`${field.name}-label`} required>
                 Number of business locations
               </FieldLabel>
 
-              <FieldDescription>
+              <FieldDescription id={`${field.name}-description`}>
                   The plan this questionnaire will generate covers one site, regardless of the number of business locations. For another site, repeat this questionnaire.
               </FieldDescription>  
 
-              <Select
+              <ChoiceButtons
+                name={field.name}
+                labelledBy={`${field.name}-label`}
+                describedBy={`${field.name}-description`}
+                options={[{ value: 'one', label: 'One site' }, { value: 'two_or_more', label: 'Two or more sites' }]}
                 value={field.value ?? ''}
-                onValueChange={field.onChange}
-              >
-                <SelectTrigger
-                  id={field.name}
-                  aria-invalid={fieldState.invalid}
-                >
-                  {field.value ? (
-                    <span className="flex-1 text-left">
-                      {field.value === 'one' ? 'One site' : 'Two or more sites'}
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">Select an option</span>
-                  )}
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="one">One site</SelectItem>
-                  <SelectItem value="two_or_more">Two or more sites</SelectItem>
-                </SelectContent>
-              </Select>
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                inputRef={field.ref}
+                invalid={fieldState.invalid}
+              />
 
               {fieldState.invalid && (
                 <FieldError errors={[fieldState.error]} />
